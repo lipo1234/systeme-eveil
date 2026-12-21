@@ -1,1 +1,3065 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYSTÈME — L'Éveil</title>
+<style>
+  :root{
+    --bleu:#4fc3f7;
+    --bleu-glow:rgba(79,195,247,.35);
+    --violet:#b388ff;
+    --or:#ffd54f;
+    --rouge:#ff5252;
+    --vert:#69f0ae;
+    --fond:#05080f;
+    --panneau:rgba(10,22,35,.92);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Roboto,system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 50% 0%,#0d2237 0%,transparent 60%),
+      radial-gradient(circle at 80% 100%,#1a0b2e 0%,transparent 55%),
+      var(--fond);
+    color:#dbe9f5;min-height:100vh;padding:16px;line-height:1.5;
+  }
+  #app{max-width:900px;margin:0 auto}
 
+  .sys{
+    background:var(--panneau);border:1px solid var(--bleu);border-radius:4px;
+    box-shadow:0 0 24px var(--bleu-glow), inset 0 0 40px rgba(79,195,247,.05);
+    padding:20px;position:relative;margin-bottom:14px;
+  }
+  .sys::before,.sys::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--bleu)}
+  .sys::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+  .sys::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+
+  h1{
+    font-size:1.5rem;letter-spacing:.28em;text-transform:uppercase;color:var(--bleu);
+    text-shadow:0 0 14px var(--bleu-glow);font-weight:600;text-align:center;margin-bottom:4px;
+  }
+  .sous-titre{text-align:center;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:#5b7f99;margin-bottom:16px}
+  h2{
+    font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;color:var(--bleu);
+    border-bottom:1px solid rgba(79,195,247,.3);padding-bottom:6px;margin-bottom:12px;font-weight:600;
+  }
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .stat{
+    display:flex;justify-content:space-between;align-items:center;
+    background:rgba(79,195,247,.06);border-left:3px solid var(--bleu);padding:8px 11px;font-size:.88rem;
+  }
+  .stat span:first-child{color:#8fb6cf;letter-spacing:.05em}
+  .stat b{color:#fff;font-weight:600}
+
+  .barre{background:rgba(255,255,255,.07);height:9px;border-radius:5px;overflow:hidden;margin-top:4px}
+  .barre > div{height:100%;transition:width .45s ease}
+  .pv > div{background:linear-gradient(90deg,#ff5252,#ff8a80)}
+  .xp > div{background:linear-gradient(90deg,#b388ff,#e1bee7)}
+
+  .ligne-info{display:flex;justify-content:space-between;font-size:.8rem;color:#8fb6cf;margin-top:10px}
+  .ligne-info .val{color:#fff}
+
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button.btn{
+    background:linear-gradient(180deg,rgba(79,195,247,.22),rgba(79,195,247,.08));
+    border:1px solid var(--bleu);color:#bfe9ff;padding:12px 18px;border-radius:3px;cursor:pointer;
+    font-size:.82rem;letter-spacing:.13em;text-transform:uppercase;transition:.18s;flex:1 1 auto;min-width:150px;
+    font-family:inherit;
+  }
+  button.btn:hover{background:rgba(79,195,247,.32);color:#fff;box-shadow:0 0 18px var(--bleu-glow)}
+  button.btn:disabled{opacity:.3;cursor:not-allowed;box-shadow:none}
+  /* violet = action principale : la séance du jour */
+  button.btn.principal{
+    border-color:var(--violet);color:#e3d5ff;
+    background:linear-gradient(180deg,rgba(179,136,255,.24),rgba(179,136,255,.07));
+  }
+  button.btn.principal:hover{
+    background:rgba(179,136,255,.34);color:#fff;
+    box-shadow:0 0 20px rgba(179,136,255,.45);
+  }
+
+  /* or = progression et suivi */
+  button.btn.or{border-color:var(--or);color:#ffe9a8;background:linear-gradient(180deg,rgba(255,213,79,.2),rgba(255,213,79,.06))}
+  button.btn.or:hover{background:rgba(255,213,79,.32)}
+  button.btn.rouge{border-color:var(--rouge);color:#ffc9c9;background:linear-gradient(180deg,rgba(255,82,82,.2),rgba(255,82,82,.06))}
+  button.btn.rouge:hover{background:rgba(255,82,82,.3)}
+  /* vert = entraînement qui compte pour la progression */
+  button.btn.vert{border-color:var(--vert);color:#b7f7d8;background:linear-gradient(180deg,rgba(105,240,174,.2),rgba(105,240,174,.06))}
+  button.btn.vert:hover{background:rgba(105,240,174,.3)}
+  /* discret = outils et réglages */
+  button.btn.discret{border-color:#3d5568;color:#7d9bb0;background:transparent;font-size:.72rem}
+  button.btn.discret:hover{background:rgba(255,255,255,.05);color:#b0c8da;box-shadow:none}
+
+  #journal{max-height:320px;overflow-y:auto;font-size:.87rem;display:flex;flex-direction:column;gap:7px;padding-right:6px}
+  #journal::-webkit-scrollbar{width:6px}
+  #journal::-webkit-scrollbar-thumb{background:rgba(79,195,247,.35);border-radius:3px}
+  .entree{padding:7px 11px;border-left:2px solid #33556d;background:rgba(255,255,255,.02);animation:fade .3s ease}
+  .entree.sys-msg{border-color:var(--bleu);color:#a8dcf5}
+  .entree.quete{border-color:var(--violet);color:#d9c7ff}
+  .entree.alerte{border-color:var(--rouge);color:#ffb3b3}
+  .entree.gain{border-color:var(--vert);color:#b7f7d8}
+  .entree.or{border-color:var(--or);color:#ffe9a8}
+  @keyframes fade{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+
+  /* ============ PAGE D'ACCUEIL (écran 1) ============ */
+  #ecran-accueil{
+    position:fixed;inset:0;z-index:90;overflow-y:auto;
+    display:flex;align-items:center;justify-content:center;padding:24px 16px;
+    background:
+      radial-gradient(circle at 50% 20%,rgba(79,195,247,.10) 0%,transparent 55%),
+      radial-gradient(circle at 85% 85%,rgba(179,136,255,.10) 0%,transparent 50%),
+      linear-gradient(180deg,#03060c 0%,#060d16 55%,#04070e 100%);
+  }
+  #ecran-accueil.cache{display:none}
+  .accueil-boite{
+    max-width:660px;width:100%;text-align:center;padding:34px 26px 26px;
+    border:1px solid rgba(79,195,247,.5);border-radius:6px;
+    background:linear-gradient(180deg,rgba(10,22,35,.75),rgba(6,13,22,.9));
+    box-shadow:0 0 70px rgba(79,195,247,.16), inset 0 0 90px rgba(79,195,247,.04);
+    position:relative;
+  }
+  .accueil-boite::before,.accueil-boite::after{
+    content:"";position:absolute;width:26px;height:26px;border:2px solid var(--bleu);
+  }
+  .accueil-boite::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+  .accueil-boite::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+
+  .sceau{position:relative;width:104px;height:104px;margin:0 auto 20px}
+  .sceau-anneau{
+    position:absolute;inset:0;border:1px solid rgba(79,195,247,.35);border-radius:50%;
+    border-top-color:var(--bleu);border-bottom-color:var(--violet);
+    animation:rotation 9s linear infinite;
+  }
+  .sceau-anneau::after{
+    content:"";position:absolute;inset:11px;border:1px dashed rgba(79,195,247,.3);border-radius:50%;
+  }
+  .sceau-coeur{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:2.1rem;color:var(--bleu);text-shadow:0 0 26px var(--bleu-glow);
+    animation:pulse 3.4s ease-in-out infinite;
+  }
+  @keyframes rotation{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.07)}}
+
+  .titre-accueil{
+    font-size:2.5rem;letter-spacing:.34em;text-transform:uppercase;font-weight:600;
+    color:#eaf7ff;text-shadow:0 0 30px var(--bleu-glow),0 0 70px rgba(79,195,247,.25);
+    margin-bottom:8px;
+  }
+  .accueil-surtitre{
+    font-size:.7rem;letter-spacing:.32em;text-transform:uppercase;color:#5b7f99;
+  }
+  .accueil-texte{
+    color:#c3dcee;font-size:.95rem;max-width:460px;margin:0 auto 10px;line-height:1.65;
+  }
+  .accueil-texte b{color:var(--bleu)}
+  .accueil-texte.muted{font-size:.86rem}
+
+  .accueil-atouts{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:12px;margin:22px 0 24px;text-align:left;
+  }
+  .atout{
+    border:1px solid rgba(79,195,247,.22);border-radius:4px;padding:13px 14px;
+    background:rgba(79,195,247,.045);font-size:.82rem;
+  }
+  .atout b{display:block;color:var(--bleu);font-size:.74rem;letter-spacing:.16em;
+    text-transform:uppercase;margin-bottom:5px}
+  .atout span{color:#8fb6cf;line-height:1.5}
+
+  .accueil-actions{display:flex;flex-direction:column;gap:11px;align-items:center}
+  .btn-enorme{
+    width:100%;max-width:400px;padding:18px 26px;cursor:pointer;font-family:inherit;
+    font-size:.95rem;letter-spacing:.26em;text-transform:uppercase;font-weight:600;
+    color:#04121c;border:0;border-radius:4px;
+    background:linear-gradient(180deg,#7fd6fb,#3fa9dc);
+    box-shadow:0 0 30px rgba(79,195,247,.45),0 7px 24px rgba(0,0,0,.5);
+    transition:.2s;
+  }
+  .btn-enorme:hover{
+    transform:translateY(-2px);
+    box-shadow:0 0 46px rgba(79,195,247,.7),0 11px 30px rgba(0,0,0,.55);
+  }
+  .btn-enorme:active{transform:translateY(0)}
+  .btn-grimoire{
+    background:transparent;border:1px solid #3d5568;color:#8fb6cf;
+    padding:11px 22px;border-radius:4px;cursor:pointer;font-family:inherit;
+    font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;transition:.18s;
+  }
+  .btn-grimoire:hover{border-color:var(--bleu);color:#cfe9fa;background:rgba(79,195,247,.07)}
+
+  .accueil-pied{
+    margin-top:24px;font-size:.72rem;color:#4d6b80;letter-spacing:.06em;
+  }
+
+  /* ============ BARRE DE RETOUR (écran 2) ============ */
+  .barre-retour{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid rgba(79,195,247,.18);
+  }
+  .btn-retour{
+    background:transparent;border:1px solid #3d5568;color:#8fb6cf;cursor:pointer;
+    font-family:inherit;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+    padding:7px 14px;border-radius:3px;transition:.18s;
+  }
+  .btn-retour:hover{border-color:var(--bleu);color:#cfe9fa;background:rgba(79,195,247,.08)}
+  .onglet{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:#4d6b80}
+
+  #notif{
+    position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-140%);
+    background:var(--panneau);border:1px solid var(--bleu);box-shadow:0 0 34px var(--bleu-glow);
+    padding:15px 30px;border-radius:3px;color:var(--bleu);letter-spacing:.2em;font-size:.82rem;
+    text-transform:uppercase;transition:transform .45s cubic-bezier(.2,1.3,.4,1);z-index:99;text-align:center;
+  }
+  #notif.on{transform:translateX(-50%) translateY(0)}
+
+  #modale{position:fixed;inset:0;background:rgba(2,5,10,.9);display:none;align-items:center;justify-content:center;padding:20px;z-index:100}
+  #modale.on{display:flex}
+  .carte-modale{
+    background:#0a1623;border:1px solid var(--bleu);border-radius:4px;box-shadow:0 0 50px var(--bleu-glow);
+    padding:26px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;
+  }
+  .carte-modale h2::before{content:"◈ ";color:var(--bleu)}
+
+  .grille-comp{display:grid;gap:10px;margin-top:10px}
+  .comp{border:1px solid #33556d;padding:12px 14px;border-radius:3px;font-size:.86rem;background:rgba(255,255,255,.02)}
+  .comp b{color:#fff;display:block;margin-bottom:3px}
+  .comp .cout{float:right;color:var(--bleu);font-size:.75rem}
+  .comp small{color:#7d9bb0;display:block}
+  .comp.cliquable{cursor:pointer;transition:.15s}
+  .comp.cliquable:hover{border-color:var(--bleu);background:rgba(79,195,247,.12);box-shadow:0 0 14px var(--bleu-glow)}
+
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+  td:last-child{text-align:right;color:#fff}
+
+  .centre{text-align:center}
+  .muted{color:#6d8ba0;font-size:.82rem}
+  .sep{height:1px;background:linear-gradient(90deg,transparent,rgba(79,195,247,.4),transparent);margin:16px 0}
+
+  /* ---- Quiz ---- */
+  .progress-quiz{display:flex;gap:5px;margin-bottom:18px}
+  .progress-quiz div{flex:1;height:4px;background:rgba(255,255,255,.1);border-radius:2px;transition:.3s}
+  .progress-quiz div.ok{background:var(--bleu);box-shadow:0 0 8px var(--bleu-glow)}
+  .question{font-size:1.05rem;color:#fff;margin-bottom:4px;line-height:1.45}
+  .indice{color:#6d8ba0;font-size:.8rem;margin-bottom:14px}
+  .reponses{display:flex;flex-direction:column;gap:9px}
+  .rep{
+    border:1px solid #33556d;padding:13px 16px;border-radius:3px;cursor:pointer;
+    transition:.15s;font-size:.9rem;background:rgba(255,255,255,.02);text-align:left;color:#cfe6f5;
+    font-family:inherit;
+  }
+  .rep:hover{border-color:var(--bleu);background:rgba(79,195,247,.14);transform:translateX(4px)}
+  .rep .pt{float:right;color:#5b7f99;font-size:.78rem}
+
+  .resultat-rang{
+    font-size:4rem;font-weight:700;text-align:center;letter-spacing:.1em;
+    color:var(--bleu);text-shadow:0 0 40px var(--bleu-glow);line-height:1;margin:14px 0 6px;
+  }
+  .badge-risque{display:inline-block;border:1px solid currentColor;padding:2px 9px;font-size:.72rem;letter-spacing:.1em;border-radius:2px}
+
+  /* ---- Séance ---- */
+  .exo{border:1px solid #33556d;border-radius:3px;padding:13px 15px;margin-bottom:9px;background:rgba(255,255,255,.02)}
+  .exo.fait{border-color:var(--vert);background:rgba(105,240,174,.07);opacity:.8}
+  .exo-tete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .exo-tete b{color:#fff;font-size:.95rem}
+  .exo-detail{color:#8fb6cf;font-size:.82rem;margin-top:4px}
+  .exo.fait .exo-tete b{color:var(--vert)}
+  .exo-echauffement{border-left:3px solid var(--or)}
+  .exo-etirement{border-left:3px solid var(--vert)}
+
+  /* Barre des trois phases de la séance */
+  .phases{display:flex;gap:6px;margin-bottom:14px}
+  .phases span{flex:1;text-align:center;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
+    padding:6px 4px;border-radius:3px;border:1px solid rgba(79,195,247,.18);color:#5b7f99}
+  .phases .phase.cours{border-color:var(--bleu);color:#bfe9ff;background:rgba(79,195,247,.12)}
+  .phases .phase.done{border-color:var(--vert);color:#69f0ae;background:rgba(105,240,174,.08)}
+
+  .minuteur{
+    font-size:2.6rem;text-align:center;color:var(--bleu);letter-spacing:.1em;
+    text-shadow:0 0 24px var(--bleu-glow);margin:10px 0;font-variant-numeric:tabular-nums;
+  }
+  .minuteur.repos{color:var(--vert);text-shadow:0 0 24px rgba(105,240,174,.4)}
+
+  #chrono-barre{position:fixed;bottom:0;left:0;right:0;background:var(--panneau);border-top:1px solid var(--bleu);
+    padding:10px 16px;display:none;z-index:98;justify-content:center;gap:20px;align-items:center;font-size:.85rem}
+  #chrono-barre.on{display:flex}
+  .cache{display:none}
+  .flex{display:flex;gap:10px;flex-wrap:wrap}
+
+  /* ============================================================
+     RESPONSIVE — tablettes et téléphones
+     ============================================================ */
+
+  /* Empêche tout débordement horizontal d'un élément large */
+  html,body{max-width:100%;overflow-x:hidden}
+  img,table{max-width:100%}
+  table{table-layout:fixed;word-break:break-word}
+  td{overflow-wrap:anywhere}
+
+  /* --- Tablette : jusqu'à 820px --- */
+  @media (max-width:820px){
+    body{padding:12px}
+    .sys{padding:16px}
+    #app{max-width:100%}
+    .accueil-boite{max-width:100%;padding:28px 20px 22px}
+    .titre-accueil{font-size:2.1rem;letter-spacing:.26em}
+    .stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+    .carte-modale{padding:22px;max-width:100%}
+    #modale{padding:14px}
+    .resultat-rang{font-size:3.2rem}
+    .minuteur{font-size:2.2rem}
+  }
+
+  /* --- Téléphone : jusqu'à 560px --- */
+  @media (max-width:560px){
+    body{padding:8px;line-height:1.55}
+    .sys{padding:13px}
+    .sys::before,.sys::after{width:10px;height:10px}
+    h1{font-size:1.08rem;letter-spacing:.2em}
+    h2{font-size:.72rem;letter-spacing:.16em}
+    .sous-titre{font-size:.64rem;letter-spacing:.2em;margin-bottom:12px}
+
+    /* Stats : deux colonnes lisibles plutôt que cinq lignes serrées */
+    .stats{grid-template-columns:1fr 1fr;gap:7px}
+    .stat{padding:7px 9px;font-size:.8rem;min-width:0}
+    .stat b{font-size:.86rem}
+
+    /* Boutons : pleine largeur, plus faciles au pouce */
+    .actions{gap:8px}
+    button.btn{
+      flex:1 1 100%;min-width:0;width:100%;
+      padding:14px 14px;font-size:.76rem;letter-spacing:.09em;
+    }
+    button.btn.discret{padding:11px 12px;font-size:.68rem}
+
+    /* Journal plus court à l'écran */
+    #journal{max-height:240px;font-size:.83rem}
+    .entree{padding:6px 9px}
+
+    /* Accueil */
+    #ecran-accueil{padding:14px 10px;align-items:flex-start}
+    .accueil-boite{padding:24px 15px 18px;margin-top:8px}
+    .accueil-boite::before,.accueil-boite::after{width:18px;height:18px}
+    .sceau{width:78px;height:78px;margin-bottom:14px}
+    .sceau-coeur{font-size:1.6rem}
+    .titre-accueil{font-size:1.62rem;letter-spacing:.18em}
+    .accueil-surtitre{font-size:.6rem;letter-spacing:.2em}
+    .accueil-texte{font-size:.88rem}
+    .accueil-atouts{grid-template-columns:1fr;gap:9px;margin:16px 0 18px}
+    .btn-enorme{padding:16px 16px;font-size:.82rem;letter-spacing:.16em;max-width:100%}
+    .btn-grimoire{font-size:.7rem;padding:10px 16px;width:100%}
+
+    /* Barre de retour */
+    .barre-retour{flex-direction:column;align-items:stretch;gap:8px}
+    .btn-retour{width:100%;text-align:left;padding:9px 12px}
+    .onglet{display:none}
+
+    /* Modale : occupe l'écran, texte confortable */
+    #modale{padding:8px;align-items:flex-start}
+    .carte-modale{padding:16px 14px;max-height:96vh;border-radius:4px}
+    .comp{padding:11px 12px;font-size:.84rem}
+    .comp .cout{float:none;display:block;margin-top:3px}
+    .resultat-rang{font-size:2.6rem;margin:10px 0 4px}
+    .badge-risque{font-size:.66rem;padding:2px 7px}
+
+    /* Quiz */
+    .question{font-size:.97rem}
+    .rep{padding:13px 13px;font-size:.88rem}
+    .rep:hover{transform:none}
+    .rep .pt{float:none;display:block;margin-top:3px}
+
+    /* Séance / minuteur */
+    .exo{padding:11px 12px}
+    .exo-tete{gap:5px}
+    .exo-tete b{font-size:.88rem}
+    .minuteur{font-size:2.5rem;letter-spacing:.06em}
+    .progress-quiz{gap:4px}
+
+    /* Tableaux de résultats */
+    table{font-size:.8rem}
+    td{padding:6px 3px}
+    td:first-child{padding-right:8px}
+  }
+
+  /* --- Très petits écrans : jusqu'à 380px --- */
+  @media (max-width:380px){
+    .stats{grid-template-columns:1fr}
+    .titre-accueil{font-size:1.42rem;letter-spacing:.14em}
+    h1{font-size:.96rem}
+    body{padding:6px}
+    .carte-modale{padding:14px 11px}
+    button.btn{font-size:.72rem;padding:13px 11px}
+  }
+
+  /* --- Appareils tactiles : pas de survol fantôme --- */
+  @media (hover:none){
+    button.btn:hover,.comp.cliquable:hover,.rep:hover{
+      transform:none;
+    }
+    .btn-enorme:hover{transform:none}
+  }
+
+  /* --- Respect du réglage système : moins d'animation --- */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+
+  /* ============ CARTE DE CHASSEUR ============ */
+  .carte-chasseur{border:1px solid rgba(79,195,247,.35);border-radius:4px;
+    background:linear-gradient(180deg,rgba(79,195,247,.06),rgba(79,195,247,.015));padding:14px 16px}
+  .carte-tete{display:flex;justify-content:space-between;align-items:center;
+    border-bottom:1px solid rgba(79,195,247,.2);padding-bottom:9px;margin-bottom:10px}
+  .carte-titre{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bleu);font-weight:600}
+  .carte-sous{font-size:.82rem;color:#8fb6cf;margin-top:3px}
+  .carte-rang{font-size:1.2rem;font-weight:700;border:2px solid;padding:2px 12px;border-radius:3px;
+    letter-spacing:.1em;line-height:1.2}
+  .carte-corps{display:flex;gap:22px;align-items:center;width:100%}
+  .radar-bloc{flex:0 0 auto;display:flex;justify-content:center}
+  .radar{width:240px;height:240px;max-width:100%;overflow:visible}
+  .carte-infos{flex:1 1 220px;display:grid;gap:0;min-width:0}
+  .info-ligne{display:flex;justify-content:space-between;gap:10px;font-size:.79rem;
+    padding:4px 0;border-bottom:1px solid rgba(255,255,255,.055)}
+  .info-ligne span{color:#8fb6cf}
+  .info-ligne b{color:#fff;font-weight:600}
+
+  /* ============ CALENDRIER ============ */
+  .cal-bloc{display:flex;gap:8px;width:100%;border:1px solid rgba(79,195,247,.14);
+    border-radius:4px;padding:10px 12px;background:rgba(79,195,247,.02)}
+  .cal-jours{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;flex:0 0 auto;
+    font-size:.6rem;color:#4d6b80;line-height:1}
+  .cal-jours span{display:flex;align-items:center;height:100%}
+  .cal-droite{flex:1 1 auto;min-width:0;max-width:none}
+  /* Les cases occupent toute la colonne : la grille forme un bloc plein */
+  .cal-grille{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;width:100%;
+    aspect-ratio:auto}
+  .case{aspect-ratio:1;width:100%;border-radius:2px;
+    background:rgba(255,255,255,.07);transition:transform .12s, box-shadow .12s}
+  .case:hover{transform:scale(1.3);box-shadow:0 0 0 1px var(--bleu);z-index:2;position:relative}
+  .case[data-jour]{cursor:pointer}
+  .case.n0{background:rgba(255,255,255,.07)}
+  .case.n1{background:#1e5f85}
+  .case.n2{background:#2f9ccc}
+  .case.n3{background:#4fc3f7;box-shadow:0 0 8px rgba(79,195,247,.65)}
+  .case.futur{opacity:.22}
+  .mois-cal{display:grid;gap:3px;margin-top:6px;font-size:.62rem;color:#5b7f99}
+  .mois-cal .actuel{color:var(--bleu);font-weight:700;letter-spacing:.06em}
+  .mois-cal span{grid-row:1;white-space:nowrap}
+  .legende-cal{display:flex;align-items:center;gap:5px;margin-top:8px;font-size:.66rem;color:#6d8ba0}
+  .legende-cal .case{width:10px;height:10px;max-height:10px}
+
+  /* ---- Responsive : carte et calendrier ---- */
+  @media (max-width:760px){
+    .carte-corps{flex-direction:column;gap:4px}
+    .radar{width:100%;max-width:260px;height:auto}
+    .carte-infos{width:100%;grid-template-columns:1fr 1fr;gap:0 16px}
+    .carte-rang{font-size:1.25rem;padding:2px 12px}
+  }
+  @media (max-width:560px){
+    .carte-chasseur{padding:12px}
+    .cal-bloc{padding:8px}
+    .cal-grille,.cal-jours{gap:2px}
+    .info-ligne{font-size:.78rem;padding:5px 0}
+    .legende-cal{flex-wrap:wrap;font-size:.66rem}
+    .legende-cal .muted{margin-left:0 !important;width:100%}
+  }
+</style>
+</head>
+<body>
+<div id="notif"></div>
+<div id="modale"><div class="carte-modale" id="modale-corps"></div></div>
+<div id="chrono-barre"></div>
+
+<!-- ============ ÉCRAN 1 : PAGE D'ACCUEIL ============ -->
+<div id="ecran-accueil">
+  <div class="accueil-boite">
+
+    <div class="sceau">
+      <div class="sceau-anneau"></div>
+      <div class="sceau-coeur">◈</div>
+    </div>
+
+    <h1 class="titre-accueil">L'Éveil</h1>
+    <div class="accueil-surtitre">Portail · Système de progression personnelle</div>
+
+    <div class="sep"></div>
+
+    <p class="accueil-texte">
+      Un portail s'ouvre là où tu es. Derrière lui, le <b>Système</b> —
+      une interface qui ne récompense qu'une seule chose : ce que tu fais réellement.
+    </p>
+    <p class="accueil-texte muted">
+      Pas de compte, pas de compétition, pas de classement. Juste toi, une évaluation de départ,
+      et des séances de sport qui évoluent avec toi.
+    </p>
+
+    <div class="accueil-atouts">
+      <div class="atout">
+        <b>◈ Évaluation</b>
+        <span>Un test court établit ton rang de départ, de E à S.</span>
+      </div>
+      <div class="atout">
+        <b>◈ Deux séances</b>
+        <span>Une normale, une très difficile — à toi de choisir.</span>
+      </div>
+      <div class="atout">
+        <b>◈ Progression</b>
+        <span>Niveaux, statistiques et série de jours consécutifs.</span>
+      </div>
+    </div>
+
+    <div class="accueil-actions">
+      <button class="btn-enorme" id="b-entrer">Entrer dans le portail</button>
+      <button class="btn-grimoire" id="b-grimoire">Comment ça marche</button>
+    </div>
+
+    <div class="accueil-pied">
+      Ta progression est enregistrée dans ce navigateur uniquement.
+    </div>
+  </div>
+</div>
+
+<!-- ============ ÉCRAN 2 : LE JEU ============ -->
+<div id="app" class="cache">
+  <div class="sys">
+    <div class="barre-retour">
+      <button class="btn-retour" id="b-accueil">◂ Accueil</button>
+      <span class="onglet">Écran 2 — Interface du Système</span>
+    </div>
+    <h1>Système</h1>
+    <div class="sous-titre" id="sous-titre">Éveil</div>
+
+    <div class="stats">
+      <div class="stat"><span>Force</span><b id="s-for">10</b></div>
+      <div class="stat"><span>Agilité</span><b id="s-agi">10</b></div>
+      <div class="stat"><span>Endurance</span><b id="s-end">10</b></div>
+      <div class="stat"><span>Intelligence</span><b id="s-int">10</b></div>
+      <div class="stat"><span>Perception</span><b id="s-per">10</b></div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div>
+      <div class="ligne-info"><span>Vitalité</span><span class="val"><span id="t-pv">100</span> / <span id="t-pv-max">100</span></span></div>
+      <div class="barre pv"><div id="b-pv" style="width:100%"></div></div>
+      <div class="muted" style="font-size:.72rem;margin-top:5px">
+        Chaque séance te coûte de la vitalité. Elle remonte avec le repos.
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="ligne-info"><span>Expérience</span><span class="val">Niv. <span id="t-niv">1</span> · <span id="t-xp">0</span>/<span id="t-xp-max">100</span></span></div>
+      <div class="barre xp"><div id="b-xp" style="width:0%"></div></div>
+    </div>
+
+    <div class="ligne-info" style="margin-top:14px">
+      <span>Rang <span class="badge-risque" id="t-rang">E</span></span>
+      <span class="val">Série : <span id="t-serie">0</span> jour(s)</span>
+    </div>
+    <div class="ligne-info" style="margin-top:6px">
+      <span class="val">Séances accomplies : <span id="t-seances">0</span></span>
+      <span class="val">Total : <span id="t-total">0</span> répétitions</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn principal" id="b-seance">Séance du jour</button>
+      <button class="btn vert" id="b-exterieur">Séance extérieure</button>
+      <button class="btn" id="b-repos">Jour de repos</button>
+      <button class="btn vert" id="b-cible">Entraînement ciblé</button>
+      <button class="btn or" id="b-quete">Journal de quêtes</button>
+      <button class="btn discret" id="b-exos">Bibliothèque d'exercices</button>
+      <button class="btn discret" id="b-sauvegarde">Sauvegarde</button>
+      <button class="btn discret" id="b-refaire">Refaire le test</button>
+      <button class="btn discret" id="b-reset">Réinitialiser</button>
+    </div>
+  </div>
+
+  <div class="sys" id="bloc-carte">
+    <h2>Statut du chasseur</h2>
+    <div id="zone-carte"></div>
+  </div>
+
+  <div class="sys" id="bloc-calendrier">
+    <h2>Régularité — mois précédent, en cours et suivant</h2>
+    <div id="zone-calendrier"></div>
+  </div>
+
+  <div class="sys">
+    <h2>Journal du Système</h2>
+    <div id="journal"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   SYSTÈME — L'Éveil
+   Jeu sportif : évaluation par quiz + séances progressives.
+   ============================================================ */
+
+const CLE = "systeme-eveil-v2";
+let etat = null;
+let quiz = null;      // état courant du quiz
+let seance = null;    // état courant de la séance
+let minuteur = null;  // interval du chrono
+
+/* ============================================================
+   CURSEUR DE PROGRESSION — un seul endroit à changer pour
+   régler la difficulté de la montée en niveaux.
+   ============================================================ */
+const REGLAGES = {
+  /* --- Montée en niveaux ---
+     Un rang doit se mériter sans être hors d'atteinte : environ 2 ans de
+     pratique régulière pour le rang S, chaque rang coûtant ~2x le précédent. */
+  xpBase: 60,           // XP requise pour passer du niveau 1 au niveau 2
+  xpCroissance: 1.02,   // facteur par niveau (au-delà de 1,10 la courbe explose)
+
+  /* --- Gain d'expérience par séance --- */
+  xpSeanceBase: 45,     // XP fixe accordée par séance validée
+  xpParExercice: 6,     // XP par exercice accompli
+  xpParJourDeSerie: 6,  // bonus par jour de série…
+  serieMax: 30,         // …plafonné : au-delà de 30 jours le bonus ne monte plus
+
+  bonusExtreme: 1.8,    // multiplicateur d'XP en mode Monarque
+  bonusExtremePremiere: 2.4,
+
+  /* --- Statistiques ---
+     La séance quotidienne doit rester la source principale de progression ;
+     le renforcement hebdomadaire est un complément, pas le moteur. */
+  ptsParExercice: 2,    // nb d'exercices pour +1 point de statistique
+  gainCible: 2,         // points accordés par le renforcement ciblé hebdomadaire
+
+  /* --- Vitalité : c'est l'inaction qui coûte --- */
+  perteJourManque: 14,  // vitalité perdue par journée sans séance ni repos déclaré
+  perteJourManqueMax: 3,// au-delà de 3 jours d'absence, la perte est plafonnée
+  regainParJour: 0.10,  // part de la vitalité maximale regagnée par jour écoulé
+  regainRepos: 0.15,    // part regagnée quand tu déclares un jour de repos
+  reposParSemaine: 2,   // jours de repos autorisés sur une fenêtre glissante de 7 jours
+
+  maxSeancesExterieures: 2, // séances extérieures déclarables par jour
+
+  /* --- Vitalité : seuil de blocage ---
+     En dessous, le Système refuse de lancer une séance : c'est le signal
+     qu'il faut laisser le corps récupérer. */
+  vitaliteMinSeance: 25,
+
+  /* --- Rangs : niveau requis pour chacun --- */
+  seuilsRang: { E:1, D:20, C:40, B:60, A:80, S:100 }
+};
+
+/* ---------- Rangs ---------- */
+const RANGS = ["E","D","C","B","A","S"];
+const RANG_NOM = {
+  E:"Éveillé", D:"Chasseur novice", C:"Chasseur confirmé",
+  B:"Chasseur d'élite", A:"Chasseur de haut rang", S:"Monarque"
+};
+const RANG_COULEUR = { E:"#8fb6cf", D:"#69f0ae", C:"#4fc3f7", B:"#b388ff", A:"#ffd54f", S:"#ff5252" };
+
+/* ---------- QUIZ D'ÉVALUATION ----------
+   Chaque question cible une statistique précise.
+   Chaque réponse vaut des points (0 = faible, 3 = solide) et alimente
+   directement la statistique correspondante (voir statsDepuisQuiz).
+   Les questions "drapeau" n'accordent pas de points : elles servent
+   à écarter les exercices contre-indiqués.
+--------------------------------------------------------------- */
+const QUESTIONS = [
+  {
+    q:"Combien de pompes complètes peux-tu enchaîner d'affilée, sans poser les genoux ?",
+    aide:"C'est la mesure directe de ta Force. Estime sans gonfler le chiffre.",
+    stat:"force",
+    reponses:[
+      { t:"Aucune, je ne tiens pas la position", p:0 },
+      { t:"1 à 5", p:1 },
+      { t:"6 à 15", p:2 },
+      { t:"Plus de 15", p:3 }
+    ]
+  },
+  {
+    q:"Sur une seule série, combien de squats au poids du corps ?",
+    aide:"Cuisses et fessiers. Si tes genoux grincent, réponds franchement.",
+    stat:"agilite",
+    reponses:[
+      { t:"Moins de 10, ou c'est douloureux", p:0 },
+      { t:"10 à 25", p:1 },
+      { t:"26 à 50", p:2 },
+      { t:"Plus de 50", p:3 }
+    ]
+  },
+  {
+    q:"Combien de temps tiens-tu une planche sur les avant-bras, dos droit ?",
+    aide:"Ta Endurance profonde : celle qui tient le corps entier.",
+    stat:"endurance",
+    reponses:[
+      { t:"Moins de 15 secondes", p:0 },
+      { t:"15 à 30 secondes", p:1 },
+      { t:"31 secondes à 1 minute", p:2 },
+      { t:"Plus d'une minute", p:3 }
+    ]
+  },
+  {
+    q:"Combien de temps peux-tu courir ou marcher vite sans devoir t'arrêter ?",
+    aide:"L'endurance qui se transfère à tous les autres exercices.",
+    stat:"endurance",
+    reponses:[
+      { t:"Moins de 5 minutes", p:0 },
+      { t:"5 à 15 minutes", p:1 },
+      { t:"15 à 30 minutes", p:2 },
+      { t:"Plus de 30 minutes", p:3 }
+    ]
+  },
+  {
+    q:"Debout sur une jambe, yeux fermés, combien de temps restes-tu stable ?",
+    aide:"C'est ta Perception : l'équilibre, le contrôle du corps, la coordination.",
+    stat:"perception",
+    reponses:[
+      { t:"Impossible de lâcher un appui", p:0 },
+      { t:"Moins de 10 secondes avant de vaciller", p:1 },
+      { t:"10 à 30 secondes en vacillant un peu", p:2 },
+      { t:"Plus de 30 secondes, stable", p:3 }
+    ]
+  },
+  {
+    q:"Et sur une seule jambe, combien de flexions avant de perdre l'équilibre ?",
+    aide:"Encore la Perception : la maîtrise du mouvement, pas seulement la force.",
+    stat:"perception",
+    reponses:[
+      { t:"Je ne peux pas me poser sur une jambe", p:0 },
+      { t:"1 à 4", p:1 },
+      { t:"5 à 10", p:2 },
+      { t:"Plus de 10, sans tanguer", p:3 }
+    ]
+  },
+  {
+    q:"À quelle fréquence t'es-tu entraîné ces 3 derniers mois ?",
+    aide:"La question la plus prédictive du test : la régularité vaut plus que la performance du jour.",
+    double:true,
+    reponses:[
+      { t:"Quasiment pas", p:0 },
+      { t:"Par à-coups, sans régularité", p:1 },
+      { t:"1 à 2 fois par semaine", p:2 },
+      { t:"3 fois ou plus par semaine", p:3 }
+    ]
+  },
+  {
+    q:"Comment étaient ton sommeil et ton énergie en journée ce dernier mois ?",
+    aide:"Sans récupération, ni la Force ni l'Endurance ne progressent.",
+    reponses:[
+      { t:"Souvent épuisé, sommeil irrégulier", p:0 },
+      { t:"Variable selon les jours", p:1 },
+      { t:"Correct dans l'ensemble", p:2 },
+      { t:"Bon sommeil, énergie stable", p:3 }
+    ]
+  },
+  {
+    q:"Par jour, combien de temps restes-tu assis d'affilée ?",
+    aide:"Un point sur ta mobilité et ta capacité à encaisser l'effort.",
+    reponses:[
+      { t:"Plus de 8 heures, presque sans bouger", p:0 },
+      { t:"6 à 8 heures", p:1 },
+      { t:"3 à 6 heures", p:2 },
+      { t:"Moins de 3 heures, je bouge souvent", p:3 }
+    ]
+  },
+  {
+    q:"As-tu une douleur, une gêne ou une blessure à prendre en compte ?",
+    aide:"Réponds franchement : ça détermine les exercices que le Système t'interdira.",
+    drapeau:true,
+    reponses:[
+      { t:"Oui, une douleur ou une blessure actuelle", p:0, drapeau:"blessure" },
+      { t:"Non, rien de particulier", p:0 }
+    ]
+  },
+  {
+    q:"Cette gêne, à quel point te handicape-t-elle au quotidien ?",
+    aide:"C'est la question la plus importante du test pour ta sécurité. Sois précis.",
+    handicap:true,
+    reponses:[
+      { t:"Elle bloque des gestes simples, je ne peux pas faire grand-chose", p:0, niveau:3, drapeau:"limite" },
+      { t:"Elle me gêne pour certains efforts, mais je vis normalement", p:0, niveau:2, drapeau:"limite" },
+      { t:"Quelques gênes passagères, surtout à l'effort", p:0, niveau:1, drapeau:"genoux" },
+      { t:"Rien à signaler", p:0, niveau:0 }
+    ]
+  },
+  {
+    q:"Où se situe la gêne, principalement ?",
+    aide:"Ça permet au Système d'écarter les exercices qui la sollicitent.",
+    zone:true,
+    reponses:[
+      { t:"Genoux ou jambes", p:0, zone:"jambes" },
+      { t:"Dos ou lombaires", p:0, zone:"dos" },
+      { t:"Épaules, coudes ou poignets", p:0, zone:"bras" },
+      { t:"Ailleurs, ou aucune gêne", p:0, zone:"aucune" }
+    ]
+  },
+  {
+    q:"Quel temps peux-tu réellement consacrer à une séance ?",
+    aide:"Le Système calibre la longueur des séances là-dessus, pas sur tes ambitions.",
+    reponses:[
+      { t:"10 minutes, pas plus", p:1, duree:10 },
+      { t:"20 minutes environ", p:2, duree:20 },
+      { t:"30 à 40 minutes", p:3, duree:35 },
+      { t:"Autant qu'il faudra", p:3, duree:45 }
+    ]
+  },
+  {
+    q:"Combien de jours par semaine comptes-tu t'y tenir ?",
+    aide:"Le Système fixera ton objectif hebdomadaire là-dessus. Sois réaliste plutôt qu'ambitieux.",
+    reponses:[
+      { t:"1 jour", p:1, jours:1 },
+      { t:"2 jours", p:2, jours:2 },
+      { t:"3 jours", p:3, jours:3 },
+      { t:"4 jours ou plus", p:3, jours:4 }
+    ]
+  }
+];
+const QUIZ_MAX = QUESTIONS.reduce((t,q) => t + 3 * (q.double?2:1), 0);
+
+/* ---------- Statistiques issues du quiz ----------
+   Le rang fixe une base, puis chaque statistique est ajustée
+   selon les réponses du joueur sur sa propre échelle.
+   Un joueur fort en haut du corps et faible en endurance
+   obtient donc un profil déséquilibré, pas un profil type.
+--------------------------------------------------------------- */
+const RANG_BASE = { E:10, D:14, C:19, B:25, A:32, S:40 };
+const ECART_STAT = 8;   // amplitude max de l'ajustement, en points
+
+function statsDepuisQuiz(rang, source){
+  // "source" = objet quiz (par défaut) ; permet aussi de recalculer après coup
+  const q = source || quiz;
+  const base = RANG_BASE[rang] || RANG_BASE.E;
+  const max = (q && q.maxParStat) || {};
+  const bruts = (q && q.bruts) || {};
+  const out = {};
+
+  for(const k of ["force","agilite","endurance","intelligence","perception"]){
+    const mx = max[k];
+    if(!mx){ out[k] = base; continue; }        // aucune question ne mesure cette stat
+    const ratio = bruts[k] / mx;               // 0 = faible, 1 = solide
+    out[k] = Math.max(4, base + Math.round((ratio - 0.5) * ECART_STAT * 2));
+  }
+  return out;
+}
+
+const PALIERS = [
+  { min:0,  max:0.20, rang:"E" },
+  { min:0.20, max:0.40, rang:"D" },
+  { min:0.40, max:0.60, rang:"C" },
+  { min:0.60, max:0.78, rang:"B" },
+  { min:0.78, max:0.92, rang:"A" },
+  { min:0.92, max:1.01, rang:"S" }
+];
+
+/* ---------- ÉCHAUFFEMENT ET ÉTIREMENTS ----------
+   Une séance commence par un échauffement et se termine par des étirements.
+   Les deux sont courts et adaptés : ils ne coûtent pas d'XP, ils protègent. */
+
+const ECHAUFFEMENT = [
+  { nom:"Marche sur place", type:"temps", base:60, unite:"sec",
+    desc:"Réveille la circulation. Lève les genoux progressivement, sans forcer." },
+  { nom:"Cercles de bras", type:"reps", base:20, unite:"rép.",
+    desc:"Bras tendus, grands cercles vers l'avant puis vers l'arrière. Débloque les épaules." },
+  { nom:"Rotations de bassin", type:"reps", base:12, unite:"rép.",
+    desc:"Mains sur les hanches, cercles lents dans les deux sens. Prépare le bas du dos." },
+  { nom:"Montées de genoux progressives", type:"reps", base:20, unite:"rép.",
+    desc:"Commence lentement et accélère. Tu dois sentir le cœur monter doucement." }
+];
+
+const ETIREMENTS = [
+  { nom:"Étirement des cuisses", type:"temps", base:30, unite:"sec",
+    desc:"Debout, attrape ta cheville derrière toi. Genou vers le sol, bassin droit. 15 s par jambe." },
+  { nom:"Étirement des mollets", type:"temps", base:30, unite:"sec",
+    desc:"En fente contre un mur, jambe arrière tendue, talon au sol. 15 s par jambe." },
+  { nom:"Étirement des pectoraux", type:"temps", base:30, unite:"sec",
+    desc:"Avant-bras contre un encadrement, avance doucement le buste. Ouvre la poitrine." },
+  { nom:"Étirement du dos", type:"temps", base:30, unite:"sec",
+    desc:"Assis ou debout, penche-toi vers l'avant en laissant les bras descendre. Respire lentement." },
+  { nom:"Respiration au calme", type:"temps", base:45, unite:"sec",
+    desc:"Assis, inspire 4 secondes, expire 6. Le corps redescend, le rythme cardiaque aussi." }
+];
+
+/* ---------- Adaptation selon le handicap déclaré ----------
+   niveau 0 : rien à signaler
+   niveau 1 : gênes passagères -> on allège les zones concernées
+   niveau 2 : gêne à l'effort -> on retire les impacts et on baisse l'intensité
+   niveau 3 : handicap invalidant -> séance douce, sans sauts ni impacts      */
+function adapterSelonSante(liste){
+  const niv = etat.handicap || 0;
+  const zone = etat.zone || "aucune";
+  if(niv === 0) return liste;
+
+  const parZone = {
+    jambes: /squat|fente|burpee|course|marche|chaise|montée/i,
+    dos:    /burpee|gainage|pont|mountain/i,
+    bras:   /pompe|burpee/i,
+    aucune: null
+  };
+  const cible = parZone[zone];
+
+  liste = liste.map(e => ({ ...e }));
+
+  // Exercices retirés selon le niveau
+  if(niv >= 2){
+    liste = liste.filter(e => !/burpee|sautée|sautés/i.test(e.nom));
+  }
+  if(niv >= 3){
+    liste = liste.filter(e => !/burpee|sautée|course|mountain/i.test(e.nom));
+  }
+
+  // Allègement selon la zone déclarée
+  liste.forEach(e => {
+    let f = 1;
+    if(niv === 1) f = 0.85;
+    if(niv === 2) f = 0.7;
+    if(niv === 3) f = 0.5;
+    if(cible && cible.test(e.nom)) f *= 0.7;
+    e.cible = Math.max(e.type === "temps" ? 10 : 3, Math.round(e.cible * f));
+  });
+
+  return liste;
+}
+
+/* Texte d'explication affiché dans la séance */
+function texteHandicap(){
+  const niv = etat.handicap || 0;
+  const zone = etat.zone || "aucune";
+  const z = { jambes:"jambes", dos:"dos", bras:"bras et épaules", aucune:null }[zone];
+  if(niv === 0) return null;
+  if(niv === 1) return `Gênes passagères${z ? " (" + z + ")" : ""} — intensité allégée de 15 %.`;
+  if(niv === 2) return `Gêne à l'effort${z ? " (" + z + ")" : ""} — intensité réduite de 30 %, sauts retirés.`;
+  return `Handicap invalidant${z ? " (" + z + ")" : ""} — séance douce : intensité réduite de moitié, sauts et course retirés. Consulte un professionnel de santé avant de reprendre.`;
+}
+
+/* Choisit 3 exercices d'échauffement et 3 étirements, écartés selon la santé */
+function echauffementPour(){
+  const niv = etat.handicap || 0;
+  const zone = etat.zone || "aucune";
+  let liste = ECHAUFFEMENT.slice(0, 3);
+  if(zone === "jambes" && niv >= 1) liste = liste.filter(e => !/genoux/i.test(e.nom));
+  if(zone === "bras" && niv >= 2) liste = liste.filter(e => !/bras/i.test(e.nom));
+  if(zone === "dos" && niv >= 2) liste = liste.filter(e => !/bassin/i.test(e.nom));
+  if(niv >= 3) liste = liste.slice(0, 2);
+  return liste.map(e => ({ ...e, cible: e.base }));
+}
+function etirementsPour(){
+  const niv = etat.handicap || 0;
+  const zone = etat.zone || "aucune";
+  let liste = ETIREMENTS.slice(0, 4);
+  if(zone === "jambes") liste = liste.filter(e => !/cuisses|mollets/i.test(e.nom));
+  if(zone === "bras") liste = liste.filter(e => !/pectoraux/i.test(e.nom));
+  if(niv >= 2) liste = liste.concat(ETIREMENTS.slice(4));  // on ajoute la respiration
+  return liste.map(e => ({ ...e, cible: e.base }));
+}
+
+/* ---------- PROGRAMMES PAR RANG ----------
+   Chaque séance est une liste d'exercices.
+   "reps" = répétitions, "temps" = durée en secondes.
+--------------------------------------------------------------- */
+function programmePour(rang, duree, mode){
+  mode = mode || "normal";
+  const P = {
+    E:[
+      { nom:"Pompes sur les genoux", type:"reps", base:6,  pas:2,  unite:"rép.", stat:"force", desc:"Mains sous les épaules, genoux au sol. Descends la poitrine vers le sol, remonte sans bloquer." },
+      { nom:"Squats au poids du corps", type:"reps", base:12, pas:4, unite:"rép.", stat:"agilite", desc:"Pieds largeur d'épaules, descends comme pour t'asseoir, genoux dans l'axe des pieds." },
+      { nom:"Gainage sur les genoux", type:"temps", base:15, pas:5, unite:"sec", stat:"endurance", desc:"Appui sur avant-bras et genoux. Dos droit, bassin ni haut ni bas." },
+      { nom:"Montées de genoux sur place", type:"reps", base:20, pas:5, unite:"rép.", stat:"endurance", desc:"Genoux à hauteur de hanche, rythme régulier, bras qui accompagnent." },
+      { nom:"Pont fessier", type:"reps", base:12, pas:4, unite:"rép.", stat:"agilite", desc:"Allongé, pieds au sol. Monte le bassin, serre les fessiers en haut, redescends lentement." },
+      { nom:"Marche rapide", type:"temps", base:300, pas:60, unite:"sec", stat:"endurance", continu:true, desc:"Allure soutenue, tu dois pouvoir parler mais pas chanter." }
+    ],
+    D:[
+      { nom:"Pompes classiques", type:"reps", base:8,  pas:3,  unite:"rép.", stat:"force", desc:"Corps gainé, coudes à 45°. La poitrine frôle le sol à chaque descente." },
+      { nom:"Squats au poids du corps", type:"reps", base:18, pas:5, unite:"rép.", stat:"agilite", desc:"Descente contrôlée en 2 secondes, remontée dynamique." },
+      { nom:"Gainage", type:"temps", base:25, pas:8, unite:"sec", stat:"endurance", desc:"Sur avant-bras, corps aligné des épaules aux talons. Ne laisse pas le bassin tomber." },
+      { nom:"Fentes alternées", type:"reps", base:12, pas:4, unite:"rép.", stat:"agilite", desc:"Un grand pas en avant, genou arrière vers le sol, remonte en poussant sur la jambe avant." },
+      { nom:"Pont fessier", type:"reps", base:16, pas:5, unite:"rép.", stat:"agilite", desc:"Pieds proches des fessiers, montée franche, tenue d'une seconde en haut." },
+      { nom:"Montées de genoux sur place", type:"reps", base:30, pas:6, unite:"rép.", stat:"endurance", desc:"Accélère sur les vingt dernières, en gardant le buste droit." },
+      { nom:"Course ou marche rapide", type:"temps", base:480, pas:90, unite:"sec", stat:"endurance", continu:true, desc:"Allure continue. Ralentis plutôt que de t'arrêter." }
+    ],
+    C:[
+      { nom:"Pompes classiques", type:"reps", base:14, pas:3, unite:"rép.", stat:"force", desc:"Corps rigide, aucune cambrure. Si tu casses la ligne, arrête la série." },
+      { nom:"Pompes serrées (diamant)", type:"reps", base:6, pas:2, unite:"rép.", stat:"force", desc:"Mains rapprochées sous la poitrine, coudes près du corps. Travaille les triceps." },
+      { nom:"Squats", type:"reps", base:26, pas:6, unite:"rép.", stat:"agilite", desc:"Amplitude complète, talons au sol." },
+      { nom:"Gainage", type:"temps", base:40, pas:10, unite:"sec", stat:"endurance", desc:"Contracte les abdos et les fessiers ensemble. Respire régulièrement." },
+      { nom:"Fentes alternées", type:"reps", base:20, pas:5, unite:"rép.", stat:"agilite", desc:"Buste droit, genou avant au-dessus de la cheville." },
+      { nom:"Burpees", type:"reps", base:8, pas:2, unite:"rép.", stat:"force", desc:"Planche, pompe, retour accroupi, saut vertical. Enchaîne sans temps mort." },
+      { nom:"Chaise contre le mur", type:"temps", base:30, pas:8, unite:"sec", stat:"endurance", desc:"Dos au mur, cuisses parallèles au sol. Tiens la position sans glisser." },
+      { nom:"Course", type:"temps", base:720, pas:120, unite:"sec", stat:"endurance", continu:true, desc:"Allure régulière, respiration maîtrisée." }
+    ],
+    B:[
+      { nom:"Pompes classiques", type:"reps", base:22, pas:4, unite:"rép.", stat:"force", desc:"Rythme régulier, série complète sans pause." },
+      { nom:"Pompes serrées (diamant)", type:"reps", base:10, pas:3, unite:"rép.", stat:"force", desc:"Coudes qui frôlent les côtes, descente contrôlée." },
+      { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:10, pas:3, unite:"rép.", stat:"force", desc:"Pieds sur une chaise : plus de poids sur les épaules et le haut des pectoraux." },
+      { nom:"Squats", type:"reps", base:38, pas:8, unite:"rép.", stat:"agilite", desc:"Amplitude complète, gainage du buste." },
+      { nom:"Fentes sautées alternées", type:"reps", base:14, pas:4, unite:"rép.", stat:"agilite", desc:"Change de jambe en sautant, amortis la réception." },
+      { nom:"Gainage", type:"temps", base:55, pas:12, unite:"sec", stat:"endurance", desc:"Position tenue, aucune oscillation du bassin." },
+      { nom:"Mountain climbers", type:"reps", base:24, pas:6, unite:"rép.", stat:"endurance", desc:"En planche, ramène les genoux vers la poitrine en alternance, rapidement." },
+      { nom:"Burpees", type:"reps", base:15, pas:3, unite:"rép.", stat:"force", desc:"Mouvement fluide, saut franc en fin de mouvement." },
+      { nom:"Course", type:"temps", base:1020, pas:150, unite:"sec", stat:"endurance", continu:true, desc:"Effort continu, sans marche." }
+    ],
+    A:[
+      { nom:"Pompes classiques", type:"reps", base:32, pas:5, unite:"rép.", stat:"force", desc:"Séries longues, technique tenue jusqu'au bout." },
+      { nom:"Pompes serrées (diamant)", type:"reps", base:18, pas:4, unite:"rép.", stat:"force", desc:"Contrôle total à la descente." },
+      { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:18, pas:4, unite:"rép.", stat:"force", desc:"Surélévation importante, corps parfaitement gainé." },
+      { nom:"Squats", type:"reps", base:55, pas:10, unite:"rép.", stat:"agilite", desc:"Descends bas, remonte fort." },
+      { nom:"Fentes sautées alternées", type:"reps", base:24, pas:6, unite:"rép.", stat:"agilite", desc:"Sauts explosifs, réception souple." },
+      { nom:"Gainage", type:"temps", base:75, pas:15, unite:"sec", stat:"endurance", desc:"Tiens sans trembler, respiration continue." },
+      { nom:"Mountain climbers", type:"reps", base:40, pas:8, unite:"rép.", stat:"endurance", desc:"Rythme élevé maintenu jusqu'à la fin de la série." },
+      { nom:"Burpees", type:"reps", base:25, pas:5, unite:"rép.", stat:"force", desc:"Enchaînement continu, aucune pause entre les répétitions." },
+      { nom:"Course", type:"temps", base:1380, pas:180, unite:"sec", stat:"endurance", continu:true, desc:"Allure soutenue, gestion de l'effort." }
+    ],
+    S:[
+      { nom:"Pompes classiques", type:"reps", base:45, pas:6, unite:"rép.", stat:"force", desc:"Volume élevé, qualité intacte." },
+      { nom:"Pompes serrées (diamant)", type:"reps", base:28, pas:5, unite:"rép.", stat:"force", desc:"Séries lourdes, sans compensation." },
+      { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:28, pas:5, unite:"rép.", stat:"force", desc:"Amplitude complète, tempo contrôlé." },
+      { nom:"Squats", type:"reps", base:75, pas:12, unite:"rép.", stat:"agilite", desc:"Endurance musculaire maximale." },
+      { nom:"Fentes sautées alternées", type:"reps", base:40, pas:8, unite:"rép.", stat:"agilite", desc:"Explosivité maintenue sur toute la série." },
+      { nom:"Gainage", type:"temps", base:100, pas:20, unite:"sec", stat:"endurance", desc:"Tenue stricte, aucune déformation." },
+      { nom:"Mountain climbers", type:"reps", base:60, pas:10, unite:"rép.", stat:"endurance", desc:"Cadence maximale tenue." },
+      { nom:"Burpees", type:"reps", base:38, pas:6, unite:"rép.", stat:"force", desc:"Enchaînement ininterrompu." },
+      { nom:"Course", type:"temps", base:1800, pas:240, unite:"sec", stat:"endurance", continu:true, desc:"Effort long, allure constante." }
+    ]
+  };
+
+  let liste = P[rang].map(e => ({ ...e }));
+
+  // Ajustement selon le temps disponible
+  const facteur = duree <= 10 ? 0.5 : duree <= 20 ? 0.7 : duree <= 35 ? 1 : 1.15;
+  liste.forEach(e => {
+    e.cible = Math.max(e.type === "temps" ? 10 : 3, Math.round(e.base * facteur));
+  });
+
+  if(mode === "extreme"){
+    // Séance très difficile : tout plus loin, plus longtemps, avec des exercices en plus.
+    const noms = liste.map(e => e.nom);
+    const ajouts = {
+      E:[ { nom:"Pompes inclinées (mains sur chaise)", type:"reps", base:12, unite:"rép.", stat:"force" },
+          { nom:"Chaise contre le mur", type:"temps", base:30, unite:"sec", stat:"endurance" } ],
+      D:[ { nom:"Pompes serrées (diamant)", type:"reps", base:8, unite:"rép.", stat:"force" },
+          { nom:"Squats sautés", type:"reps", base:10, unite:"rép.", stat:"agilite" },
+          { nom:"Chaise contre le mur", type:"temps", base:45, unite:"sec", stat:"endurance" } ],
+      C:[ { nom:"Pompes serrées (diamant)", type:"reps", base:12, unite:"rép.", stat:"force" },
+          { nom:"Squats sautés", type:"reps", base:14, unite:"rép.", stat:"agilite" },
+          { nom:"Mountain climbers", type:"reps", base:24, unite:"rép.", stat:"endurance" } ],
+      B:[ { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:16, unite:"rép.", stat:"force" },
+          { nom:"Squats sautés", type:"reps", base:20, unite:"rép.", stat:"agilite" },
+          { nom:"Mountain climbers", type:"reps", base:40, unite:"rép.", stat:"endurance" } ],
+      A:[ { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:24, unite:"rép.", stat:"force" },
+          { nom:"Squats sautés", type:"reps", base:30, unite:"rép.", stat:"agilite" },
+          { nom:"Mountain climbers", type:"reps", base:60, unite:"rép.", stat:"endurance" },
+          { nom:"Burpees", type:"reps", base:20, unite:"rép.", stat:"force" } ],
+      S:[ { nom:"Pompes déclinées (pieds surélevés)", type:"reps", base:34, unite:"rép.", stat:"force" },
+          { nom:"Squats sautés", type:"reps", base:40, unite:"rép.", stat:"agilite" },
+          { nom:"Mountain climbers", type:"reps", base:80, unite:"rép.", stat:"endurance" },
+          { nom:"Burpees", type:"reps", base:30, unite:"rép.", stat:"force" } ]
+    };
+    (ajouts[rang] || []).forEach(a => { if(!noms.includes(a.nom)) liste.push({ ...a, cible:a.base }); });
+
+    // Intensité globale nettement relevée
+    liste.forEach(e => {
+      const f = e.type === "temps" ? 1.7 : 1.55;
+      e.cible = Math.max(e.type === "temps" ? 20 : 6, Math.round(e.cible * f));
+    });
+  }
+
+  return liste;
+}
+
+/* ---------- État ---------- */
+function nouvelEtat(){
+  return {
+    cree:false, rang:"E", niveau:1, xp:0, serie:0, monarqueFait:false,
+    stats:{ force:10, agilite:10, endurance:10, intelligence:10, perception:10 },
+    pv:null, seances:0, total:0, duree:20, jours:3,
+    dernierJour:null, journal:[], drapeau:null, progression:{},
+    joursManquesComptes:0, // journées manquées déjà déduites, pour ne pas compter deux fois
+    histo:{},            // historique : { "2026-12-21": {t:"interieur"|"exterieur"|"cible", s:"Course", n:2} }
+    reposDeclares:[],    // jours de repos déclarés (dates ISO)
+    extJour:null,        // jour auquel se rapporte le compteur ci-dessous
+    extNombre:0,         // séances extérieures déclarées ce jour-là (max 2)
+    handicap:0,          // 0 = aucune gêne, 1 = passagère, 2 = gênante, 3 = invalidante
+    zone:"aucune",       // jambes | dos | bras | aucune
+    cibleSemaine:null,   // lundi de la semaine où le renforcement ciblé a été fait
+    cibleStat:null       // statistique renforcée cette semaine-là
+  };
+}
+
+function s(){ return etat.stats; }
+function pvMax(){ return 80 + s().endurance*6 + etat.niveau*12; }
+function xpMax(){
+  return Math.floor(REGLAGES.xpBase * Math.pow(REGLAGES.xpCroissance, etat.niveau-1));
+}
+function getPV(){ return etat.pv === null ? pvMax() : etat.pv; }
+function couleurRang(r){ return RANG_COULEUR[r] || "#4fc3f7"; }
+
+/* ---------- Vitalité ----------
+   Chaque séance validée en consomme : c'est la fatigue réelle.
+   Elle remonte avec les jours de repos, jamais instantanément. */
+function appliquerAbsence(){
+  const jour = jourISO();
+  if(!etat.dernierPassage){
+    etat.dernierPassage = jour;
+    return { manques:0, perte:0, regain:0 };
+  }
+  if(etat.dernierPassage === jour) return { manques:0, perte:0, regain:0 };
+
+  const ms = new Date(jour) - new Date(etat.dernierPassage);
+  const jours = Math.max(1, Math.round(ms / 86400000));
+  etat.dernierPassage = jour;
+
+  // Journées écoulées depuis la dernière séance, sans en avoir refait
+  const joursDepuisSeance = etat.dernierJour
+    ? Math.round((new Date(jour) - new Date(etat.dernierJour)) / 86400000)
+    : jours;
+  const dejaComptes = etat.joursManquesComptes || 0;
+  let aCompter = Math.max(0, Math.min(joursDepuisSeance, REGLAGES.perteJourManqueMax) - dejaComptes);
+
+  // Les jours de repos déclarés ne comptent pas comme des manquements
+  let exoneres = 0;
+  for(let i = 1; i <= Math.min(joursDepuisSeance, REGLAGES.perteJourManqueMax); i++){
+    const j = jourISO(new Date(Date.now() - i * 86400000));
+    if(estJourRepos(j)) exoneres++;
+  }
+  aCompter = Math.max(0, aCompter - exoneres);
+
+  const perte = aCompter * REGLAGES.perteJourManque;
+  etat.joursManquesComptes = Math.min(joursDepuisSeance, REGLAGES.perteJourManqueMax);
+  if(perte > 0) etat.pv = Math.max(0, getPV() - perte);
+
+  // Le temps qui passe rend un peu de vitalité, même sans séance
+  const avant = getPV();
+  // Un repos déclaré rend davantage : se reposer volontairement, c'est aussi prendre soin de soi
+  const aRepose = estJourRepos(jour) || estJourRepos(jourISO(new Date(Date.now() - 86400000)));
+  const taux = aRepose ? REGLAGES.regainRepos : REGLAGES.regainParJour;
+  const regain = Math.round(pvMax() * taux * Math.min(jours, 3));
+  etat.pv = Math.min(pvMax(), avant + regain);
+  if(etat.pv >= pvMax()) etat.pv = null;
+
+  const net = Math.round(getPV()) - Math.round(avant);
+  return { manques:aCompter, perte, regain: net > 0 ? net : 0, aRepose };
+}
+
+/* Regain de vitalité selon le nombre de jours écoulés depuis la dernière visite */
+function appliquerRepos(){
+  const jour = jourISO();
+  if(!etat.dernierPassage){
+    etat.dernierPassage = jour;
+    return 0;
+  }
+  if(etat.dernierPassage === jour) return 0;
+
+  const ms = new Date(jour) - new Date(etat.dernierPassage);
+  const jours = Math.max(1, Math.round(ms / 86400000));
+  etat.dernierPassage = jour;
+
+  const avant = getPV();
+  const regain = Math.round(pvMax() * REGLAGES.regainParJour * jours);
+  etat.pv = Math.min(pvMax(), avant + regain);
+  if(etat.pv >= pvMax()) etat.pv = null;   // plein
+  const gagne = Math.round(getPV() - avant);
+  return gagne > 0 ? gagne : 0;
+}
+
+function jourISO(d){ d = d || new Date(); return d.toISOString().slice(0,10); }
+
+/* ---------- Export / import de sauvegarde ----------
+   La progression vit dans le navigateur : sans copie de secours, vider
+   les données ou changer de machine efface tout. */
+function exporterSauvegarde(){
+  const paquet = {
+    app: "systeme-eveil",
+    version: 1,
+    date: new Date().toISOString(),
+    etat: etat
+  };
+  return btoa(unescape(encodeURIComponent(JSON.stringify(paquet))));
+}
+
+function ecranSauvegarde(){
+  const code = exporterSauvegarde();
+  const stats = etat ? `${etat.niveau} niveau · ${etat.seances} séances · rang ${etat.rang}` : "aucune partie";
+
+  ouvrirModale(`
+    <h2>Sauvegarde</h2>
+    <p class="muted" style="margin-bottom:12px">
+      Ta progression est enregistrée dans ce navigateur uniquement. Copie ce code et garde-le
+      quelque part : il te permettra de la retrouver sur un autre appareil, ou après un effacement.
+    </p>
+    <div class="comp"><b>Partie actuelle</b><small>${stats}</small></div>
+
+    <div class="sep"></div>
+    <h2>Copier ta sauvegarde</h2>
+    <textarea id="zone-export" readonly rows="5"
+      style="width:100%;padding:11px;background:rgba(79,195,247,.07);border:1px solid var(--bleu);
+      border-radius:3px;color:#bfe9ff;font-family:monospace;font-size:.72rem;resize:vertical">${code}</textarea>
+    <div class="actions">
+      <button class="btn vert" id="b-copier">Copier le code</button>
+    </div>
+
+    <div class="sep"></div>
+    <h2>Restaurer une sauvegarde</h2>
+    <p class="muted" style="margin-bottom:8px">Colle un code ici, puis valide. Ta partie actuelle sera remplacée.</p>
+    <textarea id="zone-import" rows="3" placeholder="Colle ton code de sauvegarde ici…"
+      style="width:100%;padding:11px;background:rgba(79,195,247,.07);border:1px solid #33556d;
+      border-radius:3px;color:#dbe9f5;font-family:monospace;font-size:.72rem;resize:vertical"></textarea>
+    <div class="actions">
+      <button class="btn" id="b-restaurer">Restaurer cette sauvegarde</button>
+      <button class="btn discret" id="b-fermer">Fermer</button>
+    </div>
+  `);
+
+  document.getElementById("b-copier").onclick = () => {
+    const z = document.getElementById("zone-export");
+    z.select();
+    try{
+      navigator.clipboard ? navigator.clipboard.writeText(z.value) : document.execCommand("copy");
+      notify("CODE COPIÉ");
+    }catch(e){
+      notify("SÉLECTIONNE ET COPIE À LA MAIN");
+    }
+  };
+
+  document.getElementById("b-restaurer").onclick = () => {
+    const brut = document.getElementById("zone-import").value.trim();
+    if(!brut){ notify("AUCUN CODE"); return; }
+    let paquet;
+    try{
+      paquet = JSON.parse(decodeURIComponent(escape(atob(brut))));
+    }catch(e){
+      notify("CODE INVALIDE");
+      return;
+    }
+    if(!paquet || paquet.app !== "systeme-eveil" || !paquet.etat){
+      notify("CE CODE N'EST PAS UNE SAUVEGARDE DU JEU");
+      return;
+    }
+    if(!confirm("Remplacer ta partie actuelle par cette sauvegarde ?")) return;
+
+    etat = paquet.etat;
+    if(!etat.histo || typeof etat.histo !== "object") etat.histo = {};
+    if(!etat.stats) etat.stats = { force:10, agilite:10, endurance:10, intelligence:10, perception:10 };
+    log(`◈ Sauvegarde restaurée — partie du ${new Date(paquet.date).toLocaleDateString("fr-FR")}.`, "or");
+    sauver(); rendre();
+    notify("SAUVEGARDE RESTAURÉE");
+    fermerModale();
+  };
+
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ---------- Historique des séances ----------
+   Une entrée par jour : ce que tu as fait, et combien de fois.
+   C'est la matière du calendrier de régularité. */
+function enregistrerJour(type, detail, nombre){
+  const jour = jourISO();
+  const e = etat.histo[jour] || { entrees:[] };
+  e.entrees.push({ type, detail: detail || null, n: nombre || 1 });
+  etat.histo[jour] = e;
+}
+
+/* Nombre de séances enregistrées un jour donné */
+function seancesDuJour(j){
+  const e = etat.histo[j];
+  return e ? e.entrees.length : 0;
+}
+
+/* Libellé court d'une journée, pour l'infobulle */
+function libelleJour(j){
+  const e = etat.histo[j];
+  if(!e || !e.entrees.length) return "Aucune séance";
+  const parts = e.entrees.map(x => {
+    if(x.type === "interieur") return "Séance du jeu";
+    if(x.type === "cible") return "Renforcement ciblé";
+    return "Extérieur — " + (x.detail || "activité");
+  });
+  return parts.join(" · ");
+}
+
+/* ---------- Calendrier de régularité ----------
+   Une grille d'un an : 53 colonnes de 7 jours, comme un mur d'habitude.
+   Plus la case est claire, plus la journée a été active. */
+function calendrierHTML(){
+  const AUJ = jourISO();
+
+  // Trois mois : le mois précédent, le mois en cours, le mois suivant.
+  // On commence au 1er du mois précédent (recalé au lundi) et on finit
+  // au dernier jour du mois suivant, pour que les trois mois soient entiers.
+  const auj = new Date();
+  const debut = new Date(auj.getFullYear(), auj.getMonth() - 1, 1);
+  const fin = new Date(auj.getFullYear(), auj.getMonth() + 2, 0);   // dernier jour de M+1
+  const decal = (debut.getDay() + 6) % 7;      // 0 = lundi
+  debut.setDate(debut.getDate() - decal);
+
+  const semaines = [];
+  const moisMarques = [];
+  let dernierMois = -1;
+
+  const curseur = new Date(debut);
+  while(curseur <= fin){
+    const semaine = [];
+    for(let d = 0; d < 7; d++){
+      const jour = jourISO(curseur);
+      semaine.push({ jour, futur: jour > AUJ, n: seancesDuJour(jour) });
+      curseur.setDate(curseur.getDate() + 1);
+    }
+    semaines.push(semaine);
+
+    // Étiquette de mois si le mois change dans cette semaine
+    const m = new Date(semaine[0].jour).getMonth();
+    if(m !== dernierMois){
+      dernierMois = m;
+      moisMarques.push({ col: semaines.length - 1, mois:m,
+        nom: ["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."][m] });
+    }
+  }
+
+  const nbCols = semaines.length;
+  const jours = ["L","M","M","J","V","S","D"];
+
+  // Grille : une colonne par semaine, une ligne par jour de la semaine
+  let cases = "";
+  for(let l = 0; l < 7; l++){
+    for(let c = 0; c < nbCols; c++){
+      const x = semaines[c][l];
+      const niveau = x.n === 0 ? 0 : x.n === 1 ? 1 : x.n === 2 ? 2 : 3;
+      cases += `<div class="case n${niveau}${x.futur ? " futur" : ""}"
+        ${x.futur ? "" : `title="${x.jour} — ${libelleJour(x.jour)}" data-jour="${x.jour}"`}></div>`;
+    }
+  }
+
+  const actifs = Object.keys(etat.histo).filter(j => seancesDuJour(j) > 0).length;
+
+  return `
+    <div class="cal-bloc">
+      <div class="cal-jours">${jours.map(j => `<span>${j}</span>`).join("")}</div>
+      <div class="cal-droite">
+        <div class="cal-grille" style="grid-template-columns:repeat(${nbCols},minmax(0,1fr))">${cases}</div>
+        <div class="mois-cal" style="grid-template-columns:repeat(${nbCols},minmax(0,1fr))">
+          ${moisMarques.map(m => `<span class="${m.mois === auj.getMonth() ? "actuel" : ""}"
+            style="grid-column:${m.col+1}">${m.nom}${m.mois === auj.getMonth() ? " \u2039" : ""}</span>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="legende-cal">
+      <span>Moins</span>
+      <div class="case n0"></div><div class="case n1"></div><div class="case n2"></div><div class="case n3"></div>
+      <span>Plus</span>
+      <span class="muted" style="margin-left:auto">${actifs} jour(s) actif(s) au total</span>
+    </div>`;
+}
+
+/* ---------- Bibliothèque d'exercices ----------
+   Tous les mouvements du jeu, avec leur description et le rang où
+   ils apparaissent. Sert de référence quand on ne connaît pas un exercice. */
+function ecranExercices(){
+  const tous = {};
+  for(const rang of RANGS){
+    programmePour(rang, etat.duree || 20, "normal").forEach(e => {
+      if(!tous[e.nom]) tous[e.nom] = { ...e, rangs:[] };
+      if(!tous[e.nom].rangs.includes(rang)) tous[e.nom].rangs.push(rang);
+    });
+  }
+
+  const parStat = {};
+  Object.values(tous).forEach(e => {
+    if(!parStat[e.stat]) parStat[e.stat] = [];
+    parStat[e.stat].push(e);
+  });
+
+  const blocs = ["force","agilite","endurance","intelligence","perception"]
+    .filter(stat => parStat[stat] && parStat[stat].length)
+    .map(stat => {
+      const liste = parStat[stat];
+      return `
+        <div class="sep"></div>
+        <h2>${NOM_STAT[stat]} — ${liste.length} exercice(s)</h2>
+        <div class="grille-comp">
+          ${liste.map(e => `
+            <div class="comp">
+              <b>${e.nom}</b>
+              <small style="color:#a8dcf5">${e.desc || "Pas de description."}</small>
+              <small style="margin-top:5px">Rangs : ${e.rangs.join(", ")} · ${e.type === "temps" ? "en durée" : "en répétitions"}</small>
+            </div>`).join("")}
+        </div>`;
+    }).join("");
+
+  ouvrirModale(`
+    <h2>Bibliothèque d'exercices</h2>
+    <p class="muted" style="margin-bottom:10px">
+      ${Object.keys(tous).length} exercices au total. Chaque mouvement indique ce qu'il travaille
+      et à partir de quel rang il apparaît.
+    </p>
+    ${blocs}
+    <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+  `);
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ---------- Jour de repos déclaré ----------
+   Reposer est légitime : un jour déclaré protège la journée et rend de la vitalité.
+   Mais pas d'abus : deux par semaine, pas plus. */
+function ecranRepos(){
+  const jour = jourISO();
+  const dejaRepos = estJourRepos(jour);
+  const restants = reposRestants();
+  const dejaFait = etat.dernierJour === jour;
+
+  if(dejaRepos || !restants || dejaFait){
+    let titre, texte;
+    if(dejaFait){ titre = "Séance déjà validée"; texte = "Tu as fait ta séance aujourd'hui — pas besoin de déclarer un repos."; }
+    else if(dejaRepos){ titre = "Jour de repos déclaré"; texte = "C'est déjà fait pour aujourd'hui. Repose-toi bien."; }
+    else {
+      titre = "Repos déjà pris";
+      const d = prochainReposPossible();
+      const quand = d ? d.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long" }) : "";
+      texte = `Tu as utilisé tes ${REGLAGES.reposParSemaine} jours de repos sur les 7 derniers jours.${quand ? ` Le prochain se libère le ${quand}.` : ""} En attendant, une journée sans séance coûtera de la vitalité.`;
+    }
+
+    ouvrirModale(`
+      <h2>${titre}</h2>
+      <p class="centre muted" style="margin:16px 0">${texte}</p>
+      <table>
+        <tr><td>Repos utilisés sur 7 jours</td><td>${reposCetteSemaine()} / ${REGLAGES.reposParSemaine}</td></tr>
+        <tr><td>Vitalité actuelle</td><td>${Math.round(getPV())} / ${pvMax()}</td></tr>
+      </table>
+      <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    return;
+  }
+
+  ouvrirModale(`
+    <h2>Jour de repos</h2>
+    <p class="muted" style="margin-bottom:12px">
+      Déclarer un repos, ce n'est pas abandonner : c'est ce qui permet de tenir sur la durée.
+      Un jour déclaré ne casse pas ta série et te rend de la vitalité.
+      La limite se compte sur les sept derniers jours, pas sur la semaine calendaire : impossible
+      d'en déclarer deux le dimanche et deux autres le lundi.
+    </p>
+    <div class="grille-comp">
+      <div class="comp" style="border-color:var(--vert)">
+        <b style="color:#69f0ae">Ce que ça change</b>
+        <small>Aucune perte de vitalité pour cette journée.<br>
+        Regain porté à ${Math.round(REGLAGES.regainRepos*100)} % au lieu de ${Math.round(REGLAGES.regainParJour*100)} %.<br>
+        Ta série de jours consécutifs reste intacte.</small>
+      </div>
+      <div class="comp">
+        <b>Ce que ça ne change pas</b>
+        <small>Un jour de repos ne remplace pas une séance : tu ne gagnes ni XP ni statistiques.
+        C'est une pause, pas une récompense.</small>
+      </div>
+      <div class="comp" style="border-color:#ffd54f">
+        <b style="color:#ffd54f">Repos restants : ${restants} sur ${REGLAGES.reposParSemaine} (sur les 7 derniers jours)</b>
+        <small>Au-delà, une journée sans séance compte comme un manquement.</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn vert" id="b-ok">Déclarer mon repos</button>
+      <button class="btn discret" id="b-fermer">Annuler</button>
+    </div>
+  `);
+
+  document.getElementById("b-ok").onclick = () => {
+    etat.reposDeclares = etat.reposDeclares || [];
+    if(!etat.reposDeclares.includes(jour)) etat.reposDeclares.push(jour);
+    etat.joursManquesComptes = 0;
+    etat.serie = Math.max(1, etat.serie);   // le repos ne casse pas la série
+    enregistrerJour("repos", null, 1);
+
+    const avant = getPV();
+    const regain = Math.round(pvMax() * REGLAGES.regainRepos);
+    etat.pv = Math.min(pvMax(), avant + regain);
+    if(etat.pv >= pvMax()) etat.pv = null;
+
+    log(`◈ Jour de repos déclaré — la série est protégée. Vitalité +${Math.round(getPV()) - Math.round(avant)}.`, "gain");
+    sauver(); rendre();
+    notify("REPOS ENREGISTRÉ");
+
+    ouvrirModale(`
+      <h2>Repos enregistré</h2>
+      <p class="centre" style="color:#b7f7d8;margin:16px 0">
+        Journée protégée. Le Système ne te pénalisera pas.<br>
+        <span class="muted">On se revoit demain pour la séance.</span>
+      </p>
+      <table>
+        <tr><td>Repos sur 7 jours</td><td>${reposCetteSemaine()} / ${REGLAGES.reposParSemaine}</td></tr>
+        <tr><td>Vitalité</td><td>${Math.round(getPV())} / ${pvMax()}</td></tr>
+        <tr><td>Série</td><td>${etat.serie} jour(s)</td></tr>
+      </table>
+      <div class="actions"><button class="btn vert" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+  };
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ---------- Détail d'une journée ----------
+   Ouvre la liste de ce qui a été fait un jour donné. */
+function detailJour(j){
+  const e = etat.histo[j];
+  const d = new Date(j + "T12:00:00");
+  const titre = d.toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+
+  if(!e || !e.entrees.length){
+    ouvrirModale(`
+      <h2>${titre}</h2>
+      <p class="centre muted" style="margin:18px 0">Aucune séance enregistrée ce jour-là.</p>
+      <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    return;
+  }
+
+  const libelle = t => t === "interieur" ? "Séance du jeu"
+    : t === "cible" ? "Renforcement ciblé"
+    : t === "repos" ? "Jour de repos déclaré"
+    : "Séance extérieure";
+
+  const lignes = e.entrees.map((x,i) => `
+    <div class="comp">
+      <b>${i+1}. ${libelle(x.type)}${x.detail ? " — " + x.detail : ""}</b>
+      <small>${x.type === "exterieur" ? "Activité déclarée hors du jeu"
+        : x.type === "repos" ? "Repos volontaire — la série a été protégée"
+        : "Exercice accompli dans le jeu"}</small>
+    </div>`).join("");
+
+  ouvrirModale(`
+    <h2>${titre}</h2>
+    <p class="muted" style="margin-bottom:12px">
+      ${e.entrees.length} entrée(s) enregistrée(s) ce jour-là.
+    </p>
+    <div class="grille-comp">${lignes}</div>
+    <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+  `);
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ---------- Carte de chasseur ----------
+   L'écran de statut, façon Solo Leveling : rang, niveau, radar des stats. */
+function carteChasseurHTML(){
+  const ordre = ["force","agilite","endurance","intelligence","perception"];
+  const valeurs = ordre.map(k => s()[k]);
+  const maxBrut = Math.max(...valeurs);
+  const maxStat = Math.max(20, Math.ceil(maxBrut / 10) * 10);
+
+  const rayon = 96;
+  const haut = 40;    // place pour l'étiquette du haut (une ligne au-dessus du radar)
+  const bas = 52;     // plus de place en bas : deux lignes sous le radar
+  const coteG = rayon * 2 + 62 * 2;        // largeur : symétrique gauche/droite
+  const coteH = rayon * 2 + haut + bas;    // hauteur : asymétrique pour rester centrée à l'œil
+  const centreX = coteG / 2;
+  const centreY = haut + rayon;            // le cercle du radar commence sous la réserve haute
+  const vbX = 0;
+  const vbY = 0;
+  const vbW = coteG;
+  const vbH = coteH;
+
+  const angle = i => (Math.PI * 2 * i / ordre.length) - Math.PI / 2;
+  const pt = (i, v) => {
+    const r = (v / maxStat) * rayon;
+    return [centreX + Math.cos(angle(i)) * r, centreY + Math.sin(angle(i)) * r];
+  };
+
+  let toile = "";
+  for(let c = 1; c <= 4; c++){
+    const r = rayon * c / 4;
+    const pts = ordre.map((_,i) => [centreX + Math.cos(angle(i))*r, centreY + Math.sin(angle(i))*r]
+      .map(n => n.toFixed(1)).join(",")).join(" ");
+    toile += `<polygon points="${pts}" fill="${c===4 ? "rgba(79,195,247,.04)" : "none"}"
+      stroke="rgba(79,195,247,.2)" stroke-width="1.2"/>`;
+  }
+  ordre.forEach((_,i) => {
+    const x = centreX + Math.cos(angle(i)) * rayon;
+    const y = centreY + Math.sin(angle(i)) * rayon;
+    toile += `<line x1="${centreX}" y1="${centreY}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"
+      stroke="rgba(79,195,247,.2)" stroke-width="1.2"/>`;
+  });
+
+  const surface = ordre.map((k,i) => pt(i, s()[k]).map(n => n.toFixed(1)).join(",")).join(" ");
+  const sommets = ordre.map((k,i) => {
+    const [x,y] = pt(i, s()[k]);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#0a1623"
+      stroke="${couleurRang(etat.rang)}" stroke-width="2.5"/>`;
+  }).join("");
+
+  // Étiquettes : chaque bloc reste dans son demi-plan, donc dans le viewBox
+  const etiquettes = ordre.map((k,i) => {
+    const a = angle(i);
+    const dist = rayon + 24;
+    const lx = centreX + Math.cos(a) * dist;
+    const ly = centreY + Math.sin(a) * dist;
+    const c = Math.cos(a);
+    const ancre = Math.abs(c) < 0.25 ? "middle" : (c > 0 ? "start" : "end");
+    const dx = 0;
+    return `<text x="${(lx+dx).toFixed(1)}" y="${(ly-6).toFixed(1)}" text-anchor="${ancre}"
+        fill="#8fb6cf" font-size="10" font-weight="600" letter-spacing=".3">${NOM_STAT[k].toUpperCase()}</text>
+      <text x="${(lx+dx).toFixed(1)}" y="${(ly+11).toFixed(1)}" text-anchor="${ancre}"
+        fill="#eaf7ff" font-size="14" font-weight="700">${s()[k]}</text>`;
+  }).join("");
+
+  const total = valeurs.reduce((t,v) => t + v, 0);
+  const joursActifs = Object.keys(etat.histo).filter(j => seancesDuJour(j) > 0).length;
+
+  return `
+    <div class="carte-chasseur">
+      <div class="carte-tete">
+        <div>
+          <div class="carte-titre">Carte de chasseur</div>
+          <div class="carte-sous">${RANG_NOM[etat.rang]}</div>
+        </div>
+        <div class="carte-rang" style="color:${couleurRang(etat.rang)};border-color:${couleurRang(etat.rang)}">${etat.rang}</div>
+      </div>
+
+      <div class="carte-corps">
+        <div class="radar-bloc">
+          <svg viewBox="${vbX} ${vbY} ${vbW} ${vbH}" class="radar" role="img"
+            aria-label="Répartition des statistiques">
+            ${toile}
+            <polygon points="${surface}" fill="${couleurRang(etat.rang)}40"
+              stroke="${couleurRang(etat.rang)}" stroke-width="2.5" stroke-linejoin="round"/>
+            ${sommets}
+            ${etiquettes}
+          </svg>
+        </div>
+
+        <div class="carte-infos">
+            <div class="info-ligne"><span>Niveau</span><b>${etat.niveau}</b></div>
+            <div class="info-ligne"><span>Puissance totale</span><b>${total}</b></div>
+            <div class="info-ligne"><span>Série</span><b>${etat.serie} j</b></div>
+            <div class="info-ligne"><span>Jours actifs</span><b>${joursActifs}</b></div>
+            <div class="info-ligne"><span>Séances</span><b>${etat.seances}</b></div>
+            <div class="info-ligne"><span>Répétitions</span><b>${etat.total}</b></div>
+            <div class="info-ligne"><span>Vitalité</span><b>${Math.round(getPV())} / ${pvMax()}</b></div>
+          </div>
+        </div>
+      </div>`;
+}
+
+/* ---------- Journal ---------- */
+function log(txt, kind="sys-msg"){
+  etat.journal.unshift({ txt, kind });
+  if(etat.journal.length > 150) etat.journal.pop();
+}
+function notify(txt){
+  const n = document.getElementById("notif");
+  n.textContent = txt; n.classList.add("on");
+  clearTimeout(notify._t);
+  notify._t = setTimeout(()=>n.classList.remove("on"), 1900);
+}
+
+/* ---------- Sauvegarde ---------- */
+function sauver(){
+  try{ localStorage.setItem(CLE, JSON.stringify(etat)); }catch(e){}
+}
+function charger(){
+  try{
+    const b = localStorage.getItem(CLE);
+    if(!b) return null;
+    const e = JSON.parse(b);
+    if(!e || typeof e.niveau !== "number") return null;
+    // Compatibilité avec les sauvegardes faites avant l'ajout de l'historique
+    if(!e.histo || typeof e.histo !== "object") e.histo = {};
+    if(!e.stats) e.stats = { force:10, agilite:10, endurance:10, intelligence:10, perception:10 };
+    if(typeof e.dernierPassage === "undefined") e.dernierPassage = null;
+    return e;
+  }catch(e){ return null; }
+}
+
+/* ============================================================
+   RENDU
+   ============================================================ */
+function rendre(){
+  document.getElementById("s-for").textContent = s().force;
+  document.getElementById("s-agi").textContent = s().agilite;
+  document.getElementById("s-end").textContent = s().endurance;
+  document.getElementById("s-int").textContent = s().intelligence;
+  document.getElementById("s-per").textContent = s().perception;
+
+  document.getElementById("t-pv").textContent = Math.round(getPV());
+  document.getElementById("t-pv-max").textContent = pvMax();
+  document.getElementById("t-niv").textContent = etat.niveau;
+  document.getElementById("t-xp").textContent = etat.xp;
+  document.getElementById("t-xp-max").textContent = xpMax();
+  document.getElementById("t-serie").textContent = etat.serie;
+  document.getElementById("t-seances").textContent = etat.seances;
+  document.getElementById("t-total").textContent = etat.total;
+
+  const r = document.getElementById("t-rang");
+  r.textContent = etat.rang;
+  r.style.color = couleurRang(etat.rang);
+  r.style.borderColor = couleurRang(etat.rang);
+
+  document.getElementById("sous-titre").textContent =
+    etat.cree ? `${RANG_NOM[etat.rang]} · Niveau ${etat.niveau}` : "Éveil · évaluation requise";
+
+  document.getElementById("b-pv").style.width = Math.max(0,(getPV()/pvMax())*100) + "%";
+  document.getElementById("b-xp").style.width = Math.min(100,(etat.xp/xpMax())*100) + "%";
+
+  document.getElementById("journal").innerHTML = etat.journal
+    .map(e => `<div class="entree ${e.kind}">${e.txt}</div>`).join("");
+
+  // Calendrier : chaque case ouvre le détail de sa journée
+  document.querySelectorAll("[data-jour]").forEach(c => {
+    c.onclick = () => detailJour(c.dataset.jour);
+  });
+
+  // Carte de chasseur et calendrier.
+  // Une partie est considérée démarrée dès qu'un rang, un niveau ou un historique
+  // existe : les sauvegardes faites avant l'ajout du champ "cree" restent valides.
+  const partieCommencee = !!(etat.cree || etat.niveau > 1 || etat.seances > 0
+    || (etat.histo && Object.keys(etat.histo).length > 0)
+    || etat.dernierJour || etat.rang !== "E");
+
+  const zc = document.getElementById("zone-carte");
+  const zcal = document.getElementById("zone-calendrier");
+  if(zc && zcal){
+    if(partieCommencee){
+      zc.innerHTML = carteChasseurHTML();
+      zcal.innerHTML = calendrierHTML();
+      document.getElementById("bloc-carte").classList.remove("cache");
+      document.getElementById("bloc-calendrier").classList.remove("cache");
+    } else {
+      document.getElementById("bloc-carte").classList.add("cache");
+      document.getElementById("bloc-calendrier").classList.add("cache");
+    }
+  }
+}
+
+function ouvrirModale(html){
+  document.getElementById("modale-corps").innerHTML = html;
+  document.getElementById("modale").classList.add("on");
+}
+function fermerModale(){
+  document.getElementById("modale").classList.remove("on");
+  rendre();
+}
+
+/* ============================================================
+   QUIZ D'ÉVALUATION
+   ============================================================ */
+function demarrerQuiz(){
+  quiz = {
+    index:0, score:0, reponses:[], duree:20, jours:3, drapeau:null,
+    niveauHandicap:0, zone:"aucune",
+    bruts:{}, maxParStat:{}   // points obtenus / maximum par statistique
+  };
+  ecranQuestion();
+}
+
+function ecranQuestion(){
+  const q = QUESTIONS[quiz.index];
+  const barres = QUESTIONS.map((_,i) =>
+    `<div class="${i <= quiz.index ? "ok" : ""}"></div>`).join("");
+
+  ouvrirModale(`
+    <h2>Évaluation du Système</h2>
+    <div class="progress-quiz">${barres}</div>
+    <div class="muted" style="margin-bottom:10px">Question ${quiz.index+1} / ${QUESTIONS.length}</div>
+    <div class="question">${q.q}</div>
+    <div class="indice">${q.aide}${q.double ? " <b style='color:#b388ff'>· compte double</b>" : ""}</div>
+    <div class="reponses">
+      ${q.reponses.map((r,i) =>
+        `<button class="rep" data-rep="${i}">${r.t}<span class="pt">${r.p > 0 ? "+"+r.p : "0"} pt</span></button>`).join("")}
+    </div>
+    <div class="actions">
+      <button class="btn discret" id="b-annuler">Annuler le test</button>
+    </div>
+  `);
+
+  document.querySelectorAll("[data-rep]").forEach(b => {
+    b.onclick = () => repondre(q.reponses[+b.dataset.rep]);
+  });
+  document.getElementById("b-annuler").onclick = () => {
+    if(quiz.reponses.length === 0){ quiz = null; fermerModale(); }
+    else ecranQuestion(); // pas d'annulation en cours de route
+  };
+}
+
+function repondre(r){
+  const q = QUESTIONS[quiz.index];
+  const poids = q.double ? 2 : 1;
+  quiz.score += r.p * poids;
+  quiz.reponses.push(r);
+
+  // Chaque question alimente sa statistique (pondérée par l'importance de la question)
+  if(q.stat){
+    quiz.bruts[q.stat] = (quiz.bruts[q.stat] || 0) + r.p * poids;
+    quiz.maxParStat[q.stat] = (quiz.maxParStat[q.stat] || 0) + 3 * poids;
+  }
+
+  if(r.duree) quiz.duree = r.duree;
+  if(r.jours) quiz.jours = r.jours;
+  if(r.drapeau) quiz.drapeau = r.drapeau;
+  if(typeof r.niveau === "number") quiz.niveauHandicap = r.niveau;
+  if(r.zone) quiz.zone = r.zone;
+  // Pas de gêne déclarée : on efface le drapeau éventuel
+  if(r.niveau === 0){ quiz.drapeau = null; delete quiz.drapeau; }
+
+  quiz.index++;
+  if(quiz.index < QUESTIONS.length) ecranQuestion();
+  else resultatQuiz();
+}
+
+function resultatQuiz(){
+  const ratio = quiz.score / QUIZ_MAX;
+  let rang = "E";
+  for(const p of PALIERS){ if(ratio >= p.min && ratio < p.max){ rang = p.rang; break; } }
+
+  // Sécurité : douleur limitante → on ne dépasse pas le rang D
+  let avertissement = null;
+  if(quiz.drapeau === "limite" && RANGS.indexOf(rang) > RANGS.indexOf("D")){
+    rang = "D";
+    avertissement = "Tu as signalé une douleur limitante. Le Système a plafonné ton rang de départ à D et privilégiera les mouvements doux.";
+  } else if(quiz.drapeau === "limite"){
+    avertissement = "Tu as signalé une douleur limitante. Le Système exclura les sauts et les exercices les plus durs de tes séances.";
+  } else if(quiz.drapeau === "genoux"){
+    avertissement = "Tu as signalé quelques gênes. Le Système réduira l'intensité des exercices de jambes.";
+  }
+
+  quiz.rang = rang;
+
+  const st = statsDepuisQuiz(rang);
+
+  ouvrirModale(`
+    <h2>Évaluation terminée</h2>
+    <div class="resultat-rang" style="color:${couleurRang(rang)}">${rang}</div>
+    <p class="centre" style="color:#a8dcf5;margin-bottom:6px">${RANG_NOM[rang]}</p>
+    <p class="centre muted" style="margin-bottom:16px">Score : ${quiz.score} / ${QUIZ_MAX} (${Math.round(ratio*100)} %)</p>
+
+    <table>
+      <tr><td>Force</td><td>${st.force}</td></tr>
+      <tr><td>Agilité</td><td>${st.agilite}</td></tr>
+      <tr><td>Endurance</td><td>${st.endurance}</td></tr>
+      <tr><td>Intelligence</td><td>${st.intelligence}</td></tr>
+      <tr><td>Perception</td><td>${st.perception}</td></tr>
+      <tr><td>Durée de séance visée</td><td>${quiz.duree} min</td></tr>
+      <tr><td>Objectif hebdomadaire</td><td>${quiz.jours} séance(s)</td></tr>
+    </table>
+
+    ${avertissement ? `<div class="comp" style="border-color:#ffd54f;margin-top:14px"><b style="color:#ffd54f">Avertissement du Système</b><small>${avertissement}</small></div>` : ""}
+
+    <p class="muted" style="margin-top:14px">Ce rang est un point de départ, pas une étiquette. Il évoluera avec ta pratique. Tu pourras le recalculer à tout moment.</p>
+
+    <div class="actions">
+      <button class="btn vert" id="b-valider">Accepter ce rang</button>
+      <button class="btn discret" id="b-baisser">Choisir un rang plus prudent</button>
+    </div>
+  `);
+
+  document.getElementById("b-valider").onclick = () => appliquerEvaluation(rang);
+  document.getElementById("b-baisser").onclick = () => {
+    const i = Math.max(0, RANGS.indexOf(rang) - 1);
+    appliquerEvaluation(RANGS[i]);
+  };
+}
+
+function appliquerEvaluation(rang){
+  const st = statsDepuisQuiz(rang);
+  etat = nouvelEtat();
+  etat.cree = true;
+  etat.rang = rang;
+  etat.duree = quiz.duree;
+  etat.jours = quiz.jours;
+  etat.drapeau = quiz.drapeau;
+  etat.handicap = quiz.niveauHandicap || 0;
+  etat.zone = quiz.zone || "aucune";
+  etat.stats = st;
+  log("◈ SYSTÈME ACTIVÉ — Évaluation enregistrée.", "sys-msg");
+  log(`Rang attribué : ${rang} — ${RANG_NOM[rang]}. Tes statistiques reflètent tes réponses, pas un profil type.`, "or");
+  log(`Durée de séance : ${quiz.duree} minutes · objectif hebdomadaire : ${quiz.jours} séance(s).`, "sys-msg");
+  log("Ta quête : accomplir une séance aujourd'hui. C'est le premier pas de ta progression.", "quete");
+  quiz = null;
+  sauver(); rendre(); fermerModale();
+  notify("SYSTÈME ACTIVÉ");
+  ouvrirModale(`
+    <h2>Quête principale débloquée</h2>
+    <p class="centre" style="color:#a8dcf5;margin:14px 0">
+      Accomplis ta première séance aujourd'hui.<br>
+      <span class="muted">Le Système ne valide que ce qui est fait.</span>
+    </p>
+    <div class="actions"><button class="btn" id="b-ok">Commencer</button></div>
+  `);
+  document.getElementById("b-ok").onclick = fermerModale;
+}
+
+/* ============================================================
+   SÉANCE DU JOUR
+   ============================================================ */
+function seanceDuJour(force){
+  const jour = jourISO();
+  if(etat.dernierJour === jour){
+    notify("SÉANCE DÉJÀ VALIDÉE");
+    ouvrirModale(`
+      <h2>Séance déjà accomplie</h2>
+      <p class="centre" style="color:#b7f7d8;margin:16px 0">
+        Tu as déjà validé ta séance aujourd'hui.<br>
+        <span class="muted">Le repos fait partie de l'entraînement. Reviens demain.</span>
+      </p>
+      <div class="actions">
+        <button class="btn discret" id="b-fermer">Fermer</button>
+        <button class="btn or" id="b-extra">Séance bonus (sans XP de série)</button>
+      </div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    document.getElementById("b-extra").onclick = () => selectionSeance(true, false);
+    return;
+  }
+  selectionSeance(false, force);
+}
+
+/* --- Choix entre les deux séances : normale et très difficile --- */
+function selectionSeance(bonus, force){
+  const extra = !!bonus;
+  const normale = programmePour(etat.rang, etat.duree, "normal");
+  const extreme = programmePour(etat.rang, etat.duree, "extreme");
+
+  const resume = liste => {
+    const reps = liste.filter(e => e.type === "reps").length;
+    const temps = liste.filter(e => e.type !== "reps").length;
+    return `${liste.length} exercices · ${reps} en répétitions · ${temps} en durée`;
+  };
+
+  ouvrirModale(`
+    <h2>Séance du jour</h2>
+    <p class="muted" style="margin-bottom:12px">
+      Le Système propose deux niveaux d'effort. À toi de choisir — la difficulté n'est pas une obligation,
+      mais l'XP gagnée suivra ce que tu fais réellement.
+    </p>
+    <div class="grille-comp">
+      <div class="comp" style="border-color:var(--bleu)">
+        <b style="color:var(--bleu)">Séance normale</b>
+        <small>Le programme calibré sur ton rang ${etat.rang} et le temps que tu as indiqué (${etat.duree} min).</small>
+        <small style="color:#8fb6cf;margin-top:6px">${resume(normale)}</small>
+        <div class="actions"><button class="btn" id="b-normale">Choisir la normale</button></div>
+      </div>
+
+      <div class="comp" style="border-color:var(--rouge)">
+        <b style="color:#ff8a8a">Séance très difficile — mode Monarque</b>
+        <small>Intensité fortement relevée, exercices supplémentaires, durées plus longues.
+        Le Système ne recommandera pas ça tous les jours.</small>
+        <small style="color:#ffb3b3;margin-top:6px">${resume(extreme)}</small>
+        <div class="actions"><button class="btn rouge" id="b-extreme">Choisir la très difficile</button></div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="comp">
+      <b>Ce que ça change</b>
+      <small>La séance très difficile rapporte bien plus d'XP et fait progresser tes statistiques plus vite.
+      Mais elle n'est pas un raccourci : si tu l'abandonnes en route, seuls les exercices validés comptent,
+      et le Système refusera de te la reproposer tant que tu ne l'auras pas menée à terme une fois.</small>
+    </div>
+
+    <div class="actions"><button class="btn discret" id="b-abandon">Retour</button></div>
+  `);
+
+  document.getElementById("b-normale").onclick = () => preparerSeance(extra, "normal", force);
+  document.getElementById("b-extreme").onclick = () => preparerSeance(extra, "extreme", force);
+  document.getElementById("b-abandon").onclick = fermerModale;
+}
+
+function preparerSeance(bonus, mode, force){
+  mode = mode || "normal";
+  const jour = jourISO();
+  const clef = jour + ":" + mode;
+  const prog = etat.progression[clef] || 0;   // index de progression dans le programme
+  let liste = programmePour(etat.rang, etat.duree, mode);
+
+  liste = adapterSelonSante(liste);
+
+  // La séance commence par l'échauffement et finit par les étirements.
+  // Ces blocs ne comptent pas dans les statistiques : ils protègent, ils ne font pas progresser.
+  const echauf = echauffementPour().map(e => ({ ...e, phase:"echauffement" }));
+  const etir = etirementsPour().map(e => ({ ...e, phase:"etirement" }));
+  const corps = liste.map(e => ({ ...e, phase:"corps" }));
+
+  seance = {
+    liste: [...echauf, ...corps, ...etir],
+    index:prog, bonus, jour, force: !!force,
+    faits:[], total:0, repos:false,
+    nEchauf: echauf.length, nCorps: corps.length, nEtir: etir.length
+  };
+  ecranSeance();
+}
+
+function ecranSeance(){
+  const faits = seance.faits.length;
+
+  const cartes = seance.liste.map((e,i) => {
+    const done = i < seance.faits.length;
+    const cible = e.type === "temps" && e.cible >= 60
+      ? `${Math.floor(e.cible/60)} min ${e.cible%60 ? (e.cible%60)+" s" : ""}`
+      : `${e.cible} ${e.unite}`;
+    return `
+      <div class="exo ${done ? "fait" : ""} ${e.phase !== "corps" ? "exo-" + e.phase : ""}">
+        <div class="exo-tete">
+          <b>${done ? "✔ " : ""}${i+1}. ${e.nom}</b>
+          <span style="color:${done ? "#69f0ae" : "#8fb6cf"};font-size:.85rem">${cible}</span>
+        </div>
+        ${e.phase === "echauffement" ? `<div class="exo-detail" style="color:#ffd54f">Échauffement — pas compté dans les gains</div>` : ""}
+        ${e.phase === "etirement" ? `<div class="exo-detail" style="color:#69f0ae">Étirement — retour au calme</div>` : ""}
+        ${e.desc ? `<div class="exo-detail">${e.desc}</div>` : ""}
+      </div>`;
+  }).join("");
+
+  const suivant = seance.liste[seance.faits.length];
+
+  ouvrirModale(`
+    <h2>${seance.mode === "extreme" ? "Mode Monarque" : "Séance normale"} — ${etat.rang}${seance.bonus ? " (bonus)" : ""}</h2>
+    <p class="muted" style="margin-bottom:12px">
+      ${etat.drapeau === "limite" ? "Version adaptée (douleur signalée) · " : ""}
+      ${seance.mode === "extreme" ? "Intensité relevée · XP doublée · " : ""}
+      Durée estimée : ${etat.duree} min · ${seance.liste.length} exercices
+    </p>
+    ${texteHandicap() ? `<div class="comp" style="border-color:#ffd54f"><b style="color:#ffd54f">Adaptation santé</b><small>${texteHandicap()}</small></div>` : ""}
+    <div class="phases">
+      <span class="${phasesOk("echauffement")}">Échauffement</span>
+      <span class="${phasesOk("corps")}">Effort</span>
+      <span class="${phasesOk("etirement")}">Étirements</span>
+    </div>
+    <div>${cartes}</div>
+
+    ${suivant ? `
+      <div class="sep"></div>
+      <h2>Prochain exercice</h2>
+      <div class="comp" style="border-color:var(--bleu)">
+        <b>${suivant.nom}</b>
+        ${suivant.desc ? `<small style="color:#a8dcf5">${suivant.desc}</small>` : ""}
+        <small style="color:#fff;margin-top:5px">${suivant.type === "temps" && suivant.cible >= 60
+          ? `Objectif : ${Math.floor(suivant.cible/60)} min ${suivant.cible%60 ? (suivant.cible%60)+" s" : ""}`
+          : `Objectif : ${suivant.cible} ${suivant.unite}`}</small>
+      </div>
+      <div class="actions">
+        ${suivant.continu ? "" : `<button class="btn or" id="b-chrono">Lancer ${suivant.type === "temps" ? "le minuteur" : "le chrono de série"}</button>`}
+        <button class="btn vert" id="b-fait">Valider l'exercice</button>
+      </div>
+      ${suivant.continu ? `<div class="actions"><button class="btn or" id="b-libre">Chronomètre libre</button></div>` : ""}
+    ` : `
+      <div class="sep"></div>
+      <p class="centre" style="color:#b7f7d8;margin:14px 0">Tous les exercices sont validés.</p>
+      <div class="actions"><button class="btn vert" id="b-terminer">Terminer la séance</button></div>
+    `}
+
+    <div class="actions"><button class="btn discret" id="b-abandon">Abandonner</button></div>
+  `);
+
+  if(document.getElementById("b-chrono")) document.getElementById("b-chrono").onclick = () => lancerChrono(suivant, false);
+  if(document.getElementById("b-libre"))  document.getElementById("b-libre").onclick  = () => lancerChrono(suivant, true);
+  if(document.getElementById("b-fait"))    document.getElementById("b-fait").onclick    = validerExercice;
+  if(document.getElementById("b-terminer"))document.getElementById("b-terminer").onclick = terminerSeance;
+  document.getElementById("b-abandon").onclick = () => {
+    if(confirm("Abandonner la séance ? La progression du jour sera perdue.")){
+      arreterMinuteur();
+      seance = null; fermerModale();
+    }
+  };
+}
+
+function lancerChrono(exo, libre){
+  const duree = libre ? 1800 : (exo.type === "temps" ? exo.cible : 40);
+  let reste = duree;
+  let repos = false;
+
+  arreterMinuteur();
+  seance.chrono = true;
+
+  const dessiner = () => {
+    ouvrirModale(`
+      <h2>${libre ? "Chronomètre libre" : (repos ? "Repos" : exo.nom)}</h2>
+      <div class="minuteur ${repos ? "repos" : ""}" id="aff-min">${formater(reste)}</div>
+      <p class="centre muted">${libre ? "Temps continu — l'arrête quand tu veux."
+        : repos ? "Récupère. La prochaine série arrive."
+        : exo.type === "temps" ? `Tiens la position : ${exo.cible} secondes.`
+        : `Enchaîne ${exo.cible} ${exo.unite}. Le minuteur est là pour te rythmer.`}</p>
+      <div class="actions">
+        <button class="btn" id="b-pause">${minuteur ? "Pause" : "Reprendre"}</button>
+        <button class="btn vert" id="b-stop">${libre ? "Arrêter" : "Terminer"}</button>
+      </div>
+    `);
+    document.getElementById("b-pause").onclick = () => {
+      if(minuteur){ arreterMinuteur(); dessiner(); } else { relancer(); }
+    };
+    document.getElementById("b-stop").onclick = () => {
+      arreterMinuteur();
+      if(libre){ ecranSeance(); }
+      else if(!repos){ repos = true; reste = 45; relancer(); }
+      else { ecranSeance(); }
+    };
+  };
+
+  const relancer = () => {
+    minuteur = setInterval(() => {
+      reste--;
+      if(reste <= 0){
+        clearInterval(minuteur); minuteur = null;
+        notify(repos ? "REPOS TERMINÉ" : "TEMPS ÉCOULÉ");
+        if(!libre && !repos){ repos = true; reste = 45; setTimeout(relancer, 600); }
+        else { ecranSeance(); return; }
+      }
+      const a = document.getElementById("aff-min");
+      if(a) a.textContent = formater(reste);
+    }, 1000);
+  };
+
+  dessiner();
+  relancer();
+}
+
+function formater(s){
+  const m = Math.floor(Math.abs(s)/60), sec = Math.abs(s)%60;
+  return `${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+}
+function arreterMinuteur(){
+  if(minuteur){ clearInterval(minuteur); minuteur = null; }
+}
+
+/* État des trois phases de la séance, pour la barre d'avancement */
+function phasesOk(phase){
+  if(!seance) return "";
+  const faites = seance.faits.length;
+  const idx = seance.liste.findIndex(e => e.phase === phase);
+  const fin = seance.liste.map((e,i) => e.phase === phase ? i : -1).filter(i => i >= 0).pop();
+  if(idx < 0) return "";
+  if(faites > fin) return "phase done";
+  if(faites >= idx) return "phase cours";
+  return "phase attente";
+}
+
+function validerExercice(){
+  if(!seance) return;
+  const e = seance.liste[seance.faits.length];
+  if(!e) return;
+  seance.faits.push(e);
+  if(e.phase === "corps") seance.total += e.type === "reps" ? e.cible : Math.round(e.cible/3);
+  etat.progression[seance.jour + ":" + seance.mode] = seance.faits.length;
+  sauver();
+  if(seance.faits.length >= seance.liste.length) ecranSeance();
+  else ecranSeance();
+}
+
+function terminerSeance(){
+  arreterMinuteur();
+  const jour = jourISO();
+  const bonus = seance.bonus;
+
+  if(!bonus){
+    // Gestion de la série de jours consécutifs
+    const hier = jourISO(new Date(Date.now() - 86400000));
+    if(etat.dernierJour === hier) etat.serie++;
+    else etat.serie = 1;
+    etat.dernierJour = jour;
+    etat.joursManquesComptes = 0;
+    etat.seances++;
+    enregistrerJour("interieur", seance.mode === "extreme" ? "Mode Monarque" : null, 1);
+
+    const extreme = seance.mode === "extreme";
+    const premiereFois = extreme && !etat.monarqueFait;
+    const serieUtile = Math.min(etat.serie, REGLAGES.serieMax);
+    const nCorps = seance.nCorps || seance.liste.length;
+    let xpGagne = REGLAGES.xpSeanceBase + nCorps * REGLAGES.xpParExercice + serieUtile * REGLAGES.xpParJourDeSerie;
+    if(extreme) xpGagne = Math.round(xpGagne * (premiereFois ? REGLAGES.bonusExtremePremiere : REGLAGES.bonusExtreme));
+    if(extreme) etat.monarqueFait = true;
+    // Séance forcée à vitalité basse : le corps ne progresse pas normalement
+    if(seance.force){
+      xpGagne = Math.round(xpGagne * 0.5);
+      log("◈ Séance forcée à vitalité basse — gains réduits de moitié.", "alerte");
+    }
+    etat.xp += xpGagne;
+
+    // Montée de statistiques selon les exercices faits
+    const gains = {};
+    seance.faits.filter(e => e.phase === "corps" || !e.phase)
+      .forEach(e => { gains[e.stat] = (gains[e.stat] || 0) + 1; });
+    const texteGains = [];
+    for(const k in gains){
+      const pts = Math.max(1, Math.round(gains[k] / REGLAGES.ptsParExercice) * (extreme ? 2 : 1));
+      s()[k] += pts;
+      texteGains.push(`${k} +${pts}`);
+    }
+
+    etat.total += seance.total;
+
+    let monte = false;
+    while(etat.xp >= xpMax()){ etat.xp -= xpMax(); etat.niveau++; etat.pv = null; monte = true; }
+
+    // Progression de rang
+    const seuils = REGLAGES.seuilsRang;
+    let nouveauRang = "E";
+    for(const r of RANGS){ if(etat.niveau >= seuils[r]) nouveauRang = r; }
+    const rangUp = RANGS.indexOf(nouveauRang) > RANGS.indexOf(etat.rang);
+    if(rangUp) etat.rang = nouveauRang;
+
+    log(`✔ Séance accomplie — ${seance.faits.length} exercices, +${xpGagne} XP. Série : ${etat.serie} jour(s).`, "gain");
+    if(texteGains.length) log(`Progressions physiques : ${texteGains.join(", ")}.`, "or");
+    if(monte) log(`⬆ NIVEAU ${etat.niveau} atteint.`, "gain");
+    if(rangUp) log(`◈ PROMOTION — Tu passes au rang ${etat.rang} (${RANG_NOM[etat.rang]}). Le Système reconnaît ta progression.`, "or");
+
+    delete etat.progression[jour];
+    sauver(); rendre();
+
+    ouvrirModale(`
+      <h2>Séance validée</h2>
+      <div class="resultat-rang" style="color:${couleurRang(etat.rang)};font-size:3rem">+${xpGagne} XP</div>
+      <table>
+        <tr><td>Exercices accomplis</td><td>${seance.faits.length}</td></tr>
+        <tr><td>Série</td><td>${etat.serie} jour(s)</td></tr>
+        <tr><td>Niveau</td><td>${etat.niveau}</td></tr>
+        <tr><td>Rang</td><td>${etat.rang} — ${RANG_NOM[etat.rang]}</td></tr>
+        <tr><td>Vitalité</td><td>${Math.round(getPV())} / ${pvMax()} — séance faite, rien perdu</td></tr>
+        ${texteGains.map(t => `<tr><td>${t.split(" +")[0]}</td><td>+${t.split("+")[1]}</td></tr>`).join("")}
+      </table>
+      ${rangUp ? `<p class="centre" style="color:#ffd54f;margin-top:14px">◈ Promotion de rang : ${etat.rang}</p>` : ""}
+      <p class="centre muted" style="margin-top:14px">Reviens demain pour garder ta série vivante.</p>
+      <div class="actions"><button class="btn vert" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = () => { seance = null; fermerModale(); };
+    notify("SÉANCE VALIDÉE");
+
+  } else {
+    log(`◈ Séance bonus accomplie (${seance.faits.length} exercices). Pas d'XP de série : le Système ne récompense pas deux fois le même jour.`, "sys-msg");
+    sauver(); rendre();
+    ouvrirModale(`
+      <h2>Séance bonus</h2>
+      <p class="centre muted" style="margin:14px 0">Bien joué. Ta série reste intacte, mais le Système ne double pas les récompenses.</p>
+      <div class="actions"><button class="btn" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = () => { seance = null; fermerModale(); };
+  }
+}
+
+/* ============================================================
+   JOURNAL DE QUÊTES
+   ============================================================ */
+function ecranQuetes(){
+  const seuils = REGLAGES.seuilsRang;
+  const prochain = RANGS.find(r => seuils[r] > etat.niveau);
+  const lignes = RANGS.map(r => {
+    const atteint = etat.niveau >= seuils[r];
+    const actuel = r === etat.rang;
+    return `
+      <div class="comp" style="${actuel ? `border-color:${couleurRang(r)}` : atteint ? "border-color:#69f0ae;opacity:.65" : ""}">
+        <b style="color:${couleurRang(r)}">${atteint ? "✔ " : ""}Rang ${r} — ${RANG_NOM[r]}</b>
+        <small>${atteint ? "Atteint" : `Débloqué au niveau ${seuils[r]}`}</small>
+      </div>`;
+  }).join("");
+
+    ouvrirModale(`
+    <h2>Journal de quêtes</h2>
+    <p class="muted">Objectif hebdomadaire : ${etat.jours || 3} séance(s) — celui que tu as fixé lors de l'évaluation. Série actuelle : ${etat.serie} jour(s) consécutifs.</p>
+
+    <div class="sep"></div>
+    <h2>Quête quotidienne</h2>
+    <div class="comp">
+      <b>▸ Accomplir une séance aujourd'hui</b>
+      <small>${etat.dernierJour === jourISO()
+        ? "✔ Validée aujourd'hui. Tu peux fermer le jeu tranquille."
+        : "En attente — une séance suffit à la valider."}</small>
+    </div>
+    <div class="comp">
+      <b>▸ Quête secondaire — Mode Monarque</b>
+      <small>${etat.monarqueFait
+        ? "✔ Déjà accomplie un jour. La séance très difficile est débloquée en permanence."
+        : "Accomplis la séance très difficile une fois pour la débloquer définitivement (XP doublée sur cette séance)."}</small>
+    </div>
+
+    <div class="sep"></div>
+    <h2>Quête principale</h2>
+    <div class="comp">
+      <b>▸ Atteindre le rang ${prochain || "S"}</b>
+      <small>${prochain ? `Progresse jusqu'au niveau ${seuils[prochain]} pour être promu. Niveau actuel : ${etat.niveau}.` : "Rang maximal atteint. Le Système n'a plus rien à t'apprendre."}</small>
+    </div>
+
+    <div class="sep"></div>
+    <h2>Grille des rangs</h2>
+    <div class="grille-comp">${lignes}</div>
+
+    <div class="actions"><button class="btn discret" id="b-fermer">Retour</button></div>
+  `);
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ============================================================
+   ENTRAÎNEMENT CIBLÉ
+   Une statistique choisie, un exercice dédié, une fois par semaine.
+   L'exercice est calibré sur la statistique visée et le rang actuel.
+   ============================================================ */
+
+function lundiDeLaSemaine(d){
+  // Renvoie la date du lundi de la semaine ISO contenant d
+  const x = new Date(d || Date.now());
+  const jour = (x.getDay() + 6) % 7;          // 0 = lundi
+  x.setDate(x.getDate() - jour);
+  return jourISO(x);
+}
+function semaineActuelle(){ return lundiDeLaSemaine(); }
+
+/* ---------- Jours de repos déclarés ----------
+   Reposer est légitime, mais pas illimité : deux jours par semaine.
+   Un repos déclaré protège la journée et rend un peu de vitalité. */
+/* Fenêtre glissante : on compte les repos des 7 derniers jours, aujourd'hui inclus.
+   Ainsi, deux repos déclarés dimanche ne se cumulent pas avec deux autres le lundi :
+   il faut attendre que les premiers sortent de la fenêtre. */
+function reposFenetre(){
+  const liste = [];
+  for(let i = 0; i < 7; i++){
+    const j = jourISO(new Date(Date.now() - i * 86400000));
+    if(estJourRepos(j)) liste.push(j);
+  }
+  return liste;
+}
+function reposCetteSemaine(){ return reposFenetre().length; }
+function reposRestants(){
+  return Math.max(0, REGLAGES.reposParSemaine - reposCetteSemaine());
+}
+/* Date à laquelle le prochain repos se libère, si la limite est atteinte */
+function prochainReposPossible(){
+  const fenetre = reposFenetre().sort();          // du plus ancien au plus récent
+  if(fenetre.length < REGLAGES.reposParSemaine) return null;
+  const plusAncien = fenetre[0];
+  const d = new Date(plusAncien + "T12:00:00");
+  d.setDate(d.getDate() + 7);
+  return d;
+}
+function estJourRepos(j){
+  return (etat.reposDeclares || []).includes(j);
+}
+
+/* Exercice dédié par statistique. Les cibles sont calculées à partir
+   de la valeur de la stat concernée, pour que l'effort suive le niveau. */
+function exerciceCible(stat){
+  const v = s()[stat];
+  const exos = {
+    force:{
+      nom:"Pompes en pyramide",
+      desc:"Monte et redescends : 1, 2, 3… puis on redescend, sans repos complet entre les séries.",
+      calc:() => Math.max(10, Math.round(v * 1.8)),
+      unite:"rép. au total", type:"reps"
+    },
+    agilite:{
+      nom:"Fentes sautées alternées",
+      desc:"Change de jambe à chaque saut, en gardant le buste droit et les genoux alignés.",
+      calc:() => Math.max(12, Math.round(v * 1.6)),
+      unite:"rép.", type:"reps"
+    },
+    endurance:{
+      nom:"Gainage dynamique + course",
+      desc:"Gainage tenu, puis effort continu sans coupure. Enchaîne sans t'arrêter.",
+      calc:() => Math.max(60, Math.round(v * 6)),
+      unite:"sec", type:"temps"
+    },
+    intelligence:{
+      nom:"Squat lent contrôlé",
+      desc:"Descente en 4 secondes, remontée en 2. Le tempo force le contrôle et la technique.",
+      calc:() => Math.max(15, Math.round(v * 2.2)),
+      unite:"rép.", type:"reps"
+    },
+    perception:{
+      nom:"Équilibre unijambiste + flexion",
+      desc:"Debout sur une jambe, enchaîne des flexions lentes sans poser le pied ni tanguer.",
+      calc:() => Math.max(8, Math.round(v * 1.2)),
+      unite:"rép. par jambe", type:"reps"
+    }
+  };
+  const e = exos[stat];
+  if(!e) return null;
+  return { ...e, cible: e.calc(), stat };
+}
+
+const NOM_STAT = {
+  force:"Force", agilite:"Agilité", endurance:"Endurance",
+  intelligence:"Intelligence", perception:"Perception"
+};
+
+function ecranCible(){
+  const semaine = semaineActuelle();
+  const dejaFait = etat.cibleSemaine === semaine;
+  const statChoisie = etat.cibleStat;
+
+  if(dejaFait){
+    const ex = exerciceCible(statChoisie || "force");
+    ouvrirModale(`
+      <h2>Entraînement ciblé</h2>
+      <p class="centre" style="color:#b7f7d8;margin:16px 0">
+        Tu as déjà accompli ton renforcement de la semaine.<br>
+        <span class="muted">Un renforcement ciblé hebdomadaire suffit — au-delà, la récupération en pâtit.</span>
+      </p>
+      <table>
+        <tr><td>Statistique renforcée</td><td>${NOM_STAT[statChoisie] || "—"}</td></tr>
+        <tr><td>Exercice accompli</td><td>${ex ? ex.nom : "—"}</td></tr>
+      </table>
+      <p class="centre muted" style="margin-top:14px">Nouveau renforcement disponible lundi prochain.</p>
+      <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    return;
+  }
+
+  const cartes = ["force","agilite","endurance","intelligence","perception"].map(k => {
+    const e = exerciceCible(k);
+    const cible = e.type === "temps" && e.cible >= 60
+      ? `${Math.floor(e.cible/60)} min ${e.cible%60 ? (e.cible%60)+" s" : ""}`
+      : `${e.cible} ${e.unite}`;
+    return `
+      <div class="comp" style="border-color:${couleurRang(etat.rang)}33">
+        <b>${NOM_STAT[k]} <span class="cout">valeur actuelle : ${s()[k]}</span></b>
+        <small><b style="display:inline;color:#cfe6f5">${e.nom}</b> — ${e.desc}</small>
+        <small style="color:#8fb6cf;margin-top:5px">Objectif : <b style="display:inline;color:#fff">${cible}</b></small>
+        <div class="actions"><button class="btn" data-cible="${k}">Renforcer ${NOM_STAT[k]}</button></div>
+      </div>`;
+  }).join("");
+
+  ouvrirModale(`
+    <h2>Entraînement ciblé</h2>
+    <p class="muted" style="margin-bottom:12px">
+      Une fois par semaine, le Système te laisse renforcer une statistique précise.
+      Choisis celle que tu veux pousser : l'exercice et son objectif s'adaptent à sa valeur actuelle.
+      <b style="color:#ffd54f">Un seul renforcement par semaine</b> — choisis bien.
+    </p>
+    <div class="grille-comp">${cartes}</div>
+    <div class="actions"><button class="btn discret" id="b-fermer">Retour</button></div>
+  `);
+
+  document.querySelectorAll("[data-cible]").forEach(b => {
+    b.onclick = () => confirmerCible(b.dataset.cible);
+  });
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+function confirmerCible(stat){
+  const e = exerciceCible(stat);
+  const cible = e.type === "temps" && e.cible >= 60
+    ? `${Math.floor(e.cible/60)} min ${e.cible%60 ? (e.cible%60)+" s" : ""}`
+    : `${e.cible} ${e.unite}`;
+
+  ouvrirModale(`
+    <h2>${NOM_STAT[stat]}</h2>
+    <div class="comp" style="border-color:var(--bleu)">
+      <b>${e.nom}</b>
+      <small>${e.desc}</small>
+    </div>
+    <table>
+      <tr><td>Statistique renforcée</td><td>${NOM_STAT[stat]} (${s()[stat]})</td></tr>
+      <tr><td>Objectif à atteindre</td><td>${cible}</td></tr>
+      <tr><td>Gain en cas de réussite</td><td>+${REGLAGES.gainCible} ${NOM_STAT[stat]} · +80 XP</td></tr>
+    </table>
+    <p class="muted" style="margin-top:12px">
+      Tu ne pourras pas renforcer une autre statistique avant lundi prochain.
+      Si tu abandonnes en cours, le renforcement de la semaine reste disponible.
+    </p>
+    <div class="actions">
+      <button class="btn vert" id="b-go">Commencer l'exercice</button>
+      <button class="btn discret" id="b-retour">Choisir une autre statistique</button>
+    </div>
+  `);
+  document.getElementById("b-go").onclick = () => { cible = { stat, exo:e }; ecranCibleExercice(); };
+  document.getElementById("b-retour").onclick = ecranCible;
+}
+
+let cible = null;   // renforcement en cours
+
+function ecranCibleExercice(){
+  const { stat, exo } = cible;
+  const cibleTxt = exo.type === "temps" && exo.cible >= 60
+    ? `${Math.floor(exo.cible/60)} min ${exo.cible%60 ? (exo.cible%60)+" s" : ""}`
+    : `${exo.cible} ${exo.unite}`;
+
+  ouvrirModale(`
+    <h2>Renforcement — ${NOM_STAT[stat]}</h2>
+    <div class="comp" style="border-color:var(--bleu)">
+      <b>${exo.nom}</b>
+      <small>${exo.desc}</small>
+      <small style="color:#fff;margin-top:6px;font-size:.95rem">Objectif : ${cibleTxt}</small>
+    </div>
+    <div class="actions">
+      <button class="btn or" id="b-chrono-cible">${exo.type === "temps" ? "Lancer le minuteur" : "Chrono de suivi"}</button>
+      <button class="btn vert" id="b-fini">Objectif atteint</button>
+    </div>
+    <div class="actions"><button class="btn discret" id="b-abandon-cible">Abandonner</button></div>
+  `);
+  document.getElementById("b-chrono-cible").onclick = () => lancerChrono(exo, exo.type === "temps");
+  document.getElementById("b-fini").onclick = validerCible;
+  document.getElementById("b-abandon-cible").onclick = () => {
+    arreterMinuteur();
+    log(`◈ Renforcement ${NOM_STAT[stat]} interrompu — le créneau de la semaine reste ouvert.`, "sys-msg");
+    cible = null; fermerModale();
+  };
+}
+
+function validerCible(){
+  arreterMinuteur();
+  if(!cible) return;
+  const { stat, exo } = cible;
+  const gainStat = REGLAGES.gainCible;
+  const gainXP = 80;
+
+  etat.stats[stat] += gainStat;
+  etat.xp += gainXP;
+  etat.cibleSemaine = semaineActuelle();
+  etat.cibleStat = stat;
+  enregistrerJour("cible", NOM_STAT[stat], 1);
+
+  let monte = false;
+  while(etat.xp >= xpMax()){ etat.xp -= xpMax(); etat.niveau++; etat.pv = null; monte = true; }
+
+  const seuils = REGLAGES.seuilsRang;
+  let nouveauRang = "E";
+  for(const r of RANGS){ if(etat.niveau >= seuils[r]) nouveauRang = r; }
+  const rangUp = RANGS.indexOf(nouveauRang) > RANGS.indexOf(etat.rang);
+  if(rangUp) etat.rang = nouveauRang;
+
+  log(`◈ Renforcement ciblé accompli — ${exo.nom} : ${NOM_STAT[stat]} +${gainStat}, +${gainXP} XP.`, "or");
+  if(monte) log(`⬆ NIVEAU ${etat.niveau} atteint.`, "gain");
+  if(rangUp) log(`◈ PROMOTION — Tu passes au rang ${etat.rang} (${RANG_NOM[etat.rang]}).`, "or");
+
+  cible = null;
+  sauver(); rendre();
+
+  ouvrirModale(`
+    <h2>Renforcement validé</h2>
+    <div class="resultat-rang" style="color:${couleurRang(etat.rang)};font-size:2.8rem">+${gainStat} ${NOM_STAT[stat]}</div>
+    <table>
+      <tr><td>Exercice accompli</td><td>${exo.nom}</td></tr>
+      <tr><td>${NOM_STAT[stat]}</td><td>+${gainStat} → ${s()[stat]}</td></tr>
+      <tr><td>Expérience</td><td>+${gainXP} XP</td></tr>
+      <tr><td>Prochain renforcement</td><td>lundi prochain</td></tr>
+    </table>
+    ${rangUp ? `<p class="centre" style="color:#ffd54f;margin-top:14px">◈ Promotion de rang : ${etat.rang}</p>` : ""}
+    <p class="centre muted" style="margin-top:14px">Renforcer une statistique une fois par semaine vaut mieux que tout pousser à moitié.</p>
+    <div class="actions"><button class="btn vert" id="b-fermer">Fermer</button></div>
+  `);
+  document.getElementById("b-fermer").onclick = fermerModale;
+  notify("RENFORCEMENT VALIDÉ");
+}
+
+/* ============================================================
+   SÉANCE EXTÉRIEURE
+   Tu as fait du sport ailleurs (salle, club, vélo, natation…).
+   Un court bilan déclare l'activité, puis le Système valide la
+   séance exactement comme une séance faite dans le jeu.
+   ============================================================ */
+
+const SPORTS_EXTERIEURS = [
+  { id:"course",   nom:"Course / footing",        stats:["endurance","agilite"] },
+  { id:"velo",     nom:"Vélo",                    stats:["endurance","agilite"] },
+  { id:"natation", nom:"Natation",                stats:["endurance","agilite"] },
+  { id:"muscu",    nom:"Musculation / salle",     stats:["force","intelligence"] },
+  { id:"collectif",nom:"Sport collectif",         stats:["agilite","perception"] },
+  { id:"arts",     nom:"Arts martiaux / boxe",    stats:["force","perception"] },
+  { id:"gym",      nom:"Gym / danse / yoga",      stats:["intelligence","perception"] },
+  { id:"autre",    nom:"Autre activité",          stats:["endurance","force"] }
+];
+
+const INTENSITES = [
+  { id:"leger",   nom:"Légère",  desc:"Je pouvais parler sans difficulté",       mult:0.7, exoEquivalent:4 },
+  { id:"moyen",   nom:"Modérée", desc:"Respirant fort mais tenable",            mult:1.0, exoEquivalent:6 },
+  { id:"intense", nom:"Intense", desc:"Essoufflé, j'ai dû m'arrêter par moments",mult:1.3, exoEquivalent:8 },
+  { id:"extreme", nom:"Très intense",desc:"À la limite, courbatures attendues",  mult:1.6, exoEquivalent:10 }
+];
+
+/* Créneaux de durée. Le joueur peut aussi saisir un temps précis ;
+   multBorne sert de repli quand la durée exacte n'est pas connue. */
+const DUREES = [
+  { id:20,  nom:"Moins de 20 minutes",    min:0,   max:20,  mult:0.7  },
+  { id:45,  nom:"Entre 20 et 45 minutes", min:20,  max:45,  mult:1.0  },
+  { id:75,  nom:"Entre 45 min et 1h30",   min:45,  max:90,  mult:1.25 },
+  { id:120, nom:"Plus d'1h30",            min:90,  max:240, mult:1.5  }
+];
+
+/* Convertit un temps saisi en heures/minutes vers son multiplicateur de durée */
+function multiplicateurDuree(minutes){
+  const m = Math.max(5, Math.min(300, Math.round(minutes)));
+  // Progression douce : 30 min = 0,9 · 60 min = 1,15 · 90 min = 1,3 · 120 min+ = 1,5
+  if(m <= 30) return 0.6 + (m / 30) * 0.3;
+  if(m <= 60) return 0.9 + ((m - 30) / 30) * 0.25;
+  if(m <= 90) return 1.15 + ((m - 60) / 30) * 0.15;
+  if(m <= 120) return 1.3 + ((m - 90) / 30) * 0.2;
+  return Math.min(1.8, 1.5 + ((m - 120) / 60) * 0.15);
+}
+function formaterDuree(minutes){
+  const m = Math.round(minutes);
+  if(m < 60) return m + " min";
+  const hh = Math.floor(m / 60), mm = m % 60;
+  return hh + " h" + (mm ? " " + String(mm).padStart(2,"0") : "");
+}
+
+/* Combien de séances extérieures déjà déclarées aujourd'hui */
+function extAujourdhui(){
+  const jour = jourISO();
+  if(etat.extJour !== jour) return 0;
+  return etat.extNombre || 0;
+}
+function extRestantes(){
+  return Math.max(0, REGLAGES.maxSeancesExterieures - extAujourdhui());
+}
+
+let exterieur = null;   // bilan en cours
+
+function ecranExterieur(){
+  const jour = jourISO();
+  const dejaFait = etat.dernierJour === jour;
+  const restantes = extRestantes();
+
+  exterieur = { sport:null, intensite:null, duree:null };
+
+  // Limite du jour atteinte : on le dit tout de suite
+  if(restantes <= 0){
+    ouvrirModale(`
+      <h2>Séance extérieure</h2>
+      <p class="centre" style="color:#ffb3b3;margin:16px 0">
+        Deux séances extérieures déclarées aujourd'hui.<br>
+        <span class="muted">Le Système ne peut pas en compter davantage sans fausser ta progression.</span>
+      </p>
+      <p class="centre muted">Reviens demain, ou lance une séance du jeu.</p>
+      <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    return;
+  }
+
+  ouvrirModale(`
+    <h2>Séance extérieure</h2>
+    <p class="muted" style="margin-bottom:12px">
+      Tu as fait du sport en dehors du jeu ? Déclare-le : le Système validera ta journée
+      comme si tu avais suivi la séance proposée. Trois questions, pas de justificatif.
+    </p>
+    <div class="comp" style="border-color:${restantes === 1 ? "#ffd54f" : "#33556d"}">
+      <b>Séances extérieures restantes aujourd'hui : ${restantes} sur ${REGLAGES.maxSeancesExterieures}</b>
+      <small>${restantes === 1
+        ? "Dernière déclaration possible pour la journée. Au-delà, le Système considère que tu forces."
+        : "Tu peux en déclarer une seconde aujourd'hui, mais elle rapportera moins."}</small>
+    </div>
+    ${dejaFait ? `<div class="comp" style="border-color:#ffd54f"><b style="color:#ffd54f">Séance déjà validée aujourd'hui</b><small>Tu peux quand même déclarer cette activité : elle sera enregistrée, mais le Système ne comptera pas deux fois la même journée.</small></div>` : ""}
+
+    <div class="sep"></div>
+    <h2>Quel sport as-tu pratiqué ?</h2>
+    <div class="grille-comp">
+      ${SPORTS_EXTERIEURS.map(s => `
+        <div class="comp cliquable" data-sport="${s.id}">
+          <b>${s.nom}</b>
+          <small>Travaille : ${s.stats.map(k => NOM_STAT[k]).join(" et ")}</small>
+        </div>`).join("")}
+    </div>
+    <div class="actions"><button class="btn discret" id="b-fermer">Annuler</button></div>
+  `);
+
+  document.querySelectorAll("[data-sport]").forEach(b => {
+    b.onclick = () => { exterieur.sport = b.dataset.sport; etapeIntensite(); };
+  });
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+function etapeIntensite(){
+  const sp = SPORTS_EXTERIEURS.find(s => s.id === exterieur.sport);
+  ouvrirModale(`
+    <h2>${sp.nom}</h2>
+    <p class="muted" style="margin-bottom:12px">À quelle intensité ? Sois honnête : c'est ce qui calibre les statistiques travaillées.</p>
+    <div class="grille-comp">
+      ${INTENSITES.map(i => `
+        <div class="comp cliquable" data-int="${i.id}">
+          <b>${i.nom}</b>
+          <small>${i.desc}</small>
+        </div>`).join("")}
+    </div>
+    <div class="actions"><button class="btn discret" id="b-retour">Retour</button></div>
+  `);
+  document.querySelectorAll("[data-int]").forEach(b => {
+    b.onclick = () => { exterieur.intensite = b.dataset.int; etapeDuree(); };
+  });
+  document.getElementById("b-retour").onclick = ecranExterieur;
+}
+
+function etapeDuree(){
+  const sp = SPORTS_EXTERIEURS.find(s => s.id === exterieur.sport);
+  const it = INTENSITES.find(i => i.id === exterieur.intensite);
+  ouvrirModale(`
+    <h2>Combien de temps ?</h2>
+    <p class="muted" style="margin-bottom:12px">${sp.nom} · intensité ${it.nom.toLowerCase()}</p>
+
+    <div class="grille-comp">
+      ${DUREES.map(d => `
+        <div class="comp cliquable" data-duree="${d.id}">
+          <b>${d.nom}</b>
+        </div>`).join("")}
+    </div>
+
+    <div class="sep"></div>
+    <h2>Ou indique le temps exact</h2>
+    <p class="muted" style="margin-bottom:10px">Le Système calcule la récompense au plus près de ce que tu as vraiment fait.</p>
+    <div class="actions" style="align-items:flex-end">
+      <div style="flex:1 1 120px">
+        <label class="muted" style="display:block;margin-bottom:5px" for="saisie-h">Heures</label>
+        <input id="saisie-h" type="number" min="0" max="5" step="1" value="0"
+          style="width:100%;padding:12px;background:rgba(79,195,247,.07);border:1px solid var(--bleu);border-radius:3px;color:#fff;font-family:inherit;font-size:1rem">
+      </div>
+      <div style="flex:1 1 120px">
+        <label class="muted" style="display:block;margin-bottom:5px" for="saisie-m">Minutes</label>
+        <input id="saisie-m" type="number" min="0" max="59" step="5" value="45"
+          style="width:100%;padding:12px;background:rgba(79,195,247,.07);border:1px solid var(--bleu);border-radius:3px;color:#fff;font-family:inherit;font-size:1rem">
+      </div>
+      <button class="btn vert" id="b-temps-exact" style="flex:1 1 180px">Valider ce temps</button>
+    </div>
+
+    <div class="actions"><button class="btn discret" id="b-retour">Retour</button></div>
+  `);
+  document.querySelectorAll("[data-duree]").forEach(b => {
+    b.onclick = () => {
+      const d = DUREES.find(x => x.id === +b.dataset.duree);
+      exterieur.duree = { minutes: d.max, mult: d.mult, nom: d.nom, exact:false };
+      apercuExterieur();
+    };
+  });
+  document.getElementById("b-temps-exact").onclick = () => {
+    const hh = Math.max(0, Math.min(5, parseInt(document.getElementById("saisie-h").value, 10) || 0));
+    const mm = Math.max(0, Math.min(59, parseInt(document.getElementById("saisie-m").value, 10) || 0));
+    const total = hh * 60 + mm;
+    if(total < 5){ notify("TEMPS TROP COURT"); return; }
+    exterieur.duree = {
+      minutes: Math.min(300, total),
+      mult: multiplicateurDuree(total),
+      nom: formaterDuree(total),
+      exact:true
+    };
+    apercuExterieur();
+  };
+  document.getElementById("b-retour").onclick = etapeIntensite;
+}
+
+/* Calcule ce que la séance extérieure rapporte, avant validation */
+function bilanExterieur(){
+  const sp = SPORTS_EXTERIEURS.find(s => s.id === exterieur.sport);
+  const it = INTENSITES.find(i => i.id === exterieur.intensite);
+  const du = exterieur.duree;                       // { minutes, mult, nom }
+  const minutes = du.minutes;
+
+  // Exercices équivalents : l'intensité fixe la base, la durée la module
+  const exos = Math.max(3, Math.round(it.exoEquivalent * du.mult));
+  const base = REGLAGES.xpSeanceBase + exos * REGLAGES.xpParExercice;
+  let xp = Math.round(base * it.mult * du.mult);
+
+  // Rendement décroissant : la 2e séance du jour ne vaut pas la première
+  const rangExt = extAujourdhui();                  // 0 = première du jour
+  if(rangExt >= 1) xp = Math.round(xp * 0.6);
+
+  // Répartition des points sur les statistiques du sport pratiqué
+  const gains = {};
+  sp.stats.forEach(k => {
+    let g = Math.max(1, Math.round((exos / REGLAGES.ptsParExercice) * it.mult / sp.stats.length));
+    if(rangExt >= 1) g = Math.max(1, Math.round(g * 0.6));
+    gains[k] = g;
+  });
+  return { sp, it, du, minutes, exos, xp, gains, rangExt };
+}
+
+function apercuExterieur(){
+  const b = bilanExterieur();
+  const restantes = extRestantes();
+  const deuxieme = b.rangExt >= 1;
+
+  ouvrirModale(`
+    <h2>Bilan de ta séance</h2>
+    <div class="comp" style="border-color:var(--bleu)">
+      <b>${b.sp.nom}</b>
+      <small>Intensité ${b.it.nom.toLowerCase()} · ${formaterDuree(b.minutes)}</small>
+    </div>
+
+    ${deuxieme ? `<div class="comp" style="border-color:#ffd54f">
+      <b style="color:#ffd54f">Deuxième séance du jour</b>
+      <small>Ta série reste intacte, mais au-delà d'une séance quotidienne le corps ne progresse plus :
+      les gains sont réduits de 40 %.</small></div>` : ""}
+
+    <table>
+      <tr><td>Durée</td><td>${formaterDuree(b.minutes)}</td></tr>
+      <tr><td>Expérience gagnée</td><td>+${b.xp} XP</td></tr>
+      ${Object.entries(b.gains).map(([k,v]) => `<tr><td>${NOM_STAT[k]}</td><td>+${v}</td></tr>`).join("")}
+      <tr><td>Série</td><td>${etat.dernierJour === jourISO() ? "déjà validée aujourd'hui" : "1 jour compté"}</td></tr>
+      <tr><td>Séances extérieures restantes</td><td>${restantes} sur ${REGLAGES.maxSeancesExterieures}</td></tr>
+    </table>
+
+    <p class="muted" style="margin-top:12px">
+      Une séance extérieure vaut une séance du jeu : même XP, mêmes statistiques, même série.
+      Le Système ne te demande pas de preuve — seulement de ne pas te mentir.
+    </p>
+    <div class="actions">
+      <button class="btn vert" id="b-ok">Valider ma séance</button>
+      <button class="btn discret" id="b-retour">Corriger</button>
+    </div>
+  `);
+  document.getElementById("b-ok").onclick = validerExterieur;
+  document.getElementById("b-retour").onclick = etapeIntensite;
+}
+
+function validerExterieur(){
+  const jour = jourISO();
+
+  // ---- Limite : deux séances extérieures par jour ----
+  if(etat.extJour !== jour){ etat.extJour = jour; etat.extNombre = 0; }
+  if(etat.extNombre >= REGLAGES.maxSeancesExterieures){
+    notify("LIMITE ATTEINTE");
+    ouvrirModale(`
+      <h2>Limite atteinte</h2>
+      <p class="centre" style="color:#ffb3b3;margin:16px 0">
+        Deux séances extérieures déclarées aujourd'hui.<br>
+        <span class="muted">Le Système ne peut pas compter davantage sans fausser ta progression.</span>
+      </p>
+      <p class="centre muted">Tu pourras en déclarer d'autres demain.</p>
+      <div class="actions"><button class="btn discret" id="b-fermer">Fermer</button></div>
+    `);
+    document.getElementById("b-fermer").onclick = fermerModale;
+    return;
+  }
+
+  const b = bilanExterieur();
+  const dejaFait = etat.dernierJour === jour;
+  const bonus = dejaFait;   // même règle que la séance bonus : pas de double comptage de la série
+
+  let xpGagne = b.xp;
+  const texteGains = [];
+
+  if(!bonus){
+    const hier = jourISO(new Date(Date.now() - 86400000));
+    if(etat.dernierJour === hier) etat.serie++;
+    else etat.serie = 1;
+    etat.dernierJour = jour;
+    etat.joursManquesComptes = 0;
+    etat.seances++;
+    enregistrerJour("exterieur", b.sp.nom, 1);
+
+    xpGagne += Math.min(etat.serie, REGLAGES.serieMax) * REGLAGES.xpParJourDeSerie;
+    for(const k in b.gains){ s()[k] += b.gains[k]; texteGains.push(`${k} +${b.gains[k]}`); }
+    etat.total += b.exos;
+  }
+
+  etat.xp += xpGagne;
+  etat.extNombre++;
+  etat.seancesExterieures = (etat.seancesExterieures || 0) + 1;
+  etat.derniereActivite = b.sp.nom;
+
+  let monte = false;
+  while(etat.xp >= xpMax()){ etat.xp -= xpMax(); etat.niveau++; etat.pv = null; monte = true; }
+
+  const seuils = REGLAGES.seuilsRang;
+  let nouveauRang = "E";
+  for(const r of RANGS){ if(etat.niveau >= seuils[r]) nouveauRang = r; }
+  const rangUp = RANGS.indexOf(nouveauRang) > RANGS.indexOf(etat.rang);
+  if(rangUp) etat.rang = nouveauRang;
+
+  const libelle = `${b.sp.nom} — ${b.it.nom.toLowerCase()}, ${formaterDuree(b.minutes)}`;
+
+  if(bonus){
+    log(`◈ Séance extérieure déclarée — ${libelle}. Journée déjà validée : pas de double récompense.`, "sys-msg");
+  } else {
+    log(`✔ Séance extérieure validée — ${libelle}. +${xpGagne} XP. Série : ${etat.serie} jour(s).`, "gain");
+    if(texteGains.length) log(`Progressions physiques : ${texteGains.join(", ")}.`, "or");
+    if(monte) log(`⬆ NIVEAU ${etat.niveau} atteint.`, "gain");
+    if(rangUp) log(`◈ PROMOTION — Tu passes au rang ${etat.rang} (${RANG_NOM[etat.rang]}).`, "or");
+  }
+  log(`Séances extérieures aujourd'hui : ${etat.extNombre} / ${REGLAGES.maxSeancesExterieures}.`, "sys-msg");
+
+  exterieur = null;
+  sauver(); rendre();
+
+  const restantes = extRestantes();
+  ouvrirModale(`
+    <h2>${bonus ? "Activité enregistrée" : "Séance validée"}</h2>
+    <div class="resultat-rang" style="color:${couleurRang(etat.rang)};font-size:${bonus ? "2.2rem" : "3rem"}">${bonus ? "Déjà comptée" : "+" + xpGagne + " XP"}</div>
+    <table>
+      <tr><td>Activité</td><td>${b.sp.nom}</td></tr>
+      <tr><td>Intensité</td><td>${b.it.nom}</td></tr>
+      <tr><td>Durée</td><td>${formaterDuree(b.minutes)}</td></tr>
+      ${!bonus ? `<tr><td>Série</td><td>${etat.serie} jour(s)</td></tr>` : ""}
+      <tr><td>Niveau</td><td>${etat.niveau}</td></tr>
+      <tr><td>Rang</td><td>${etat.rang} — ${RANG_NOM[etat.rang]}</td></tr>
+      <tr><td>Séances extérieures du jour</td><td>${etat.extNombre} / ${REGLAGES.maxSeancesExterieures}</td></tr>
+      ${texteGains.map(t => `<tr><td>${NOM_STAT[t.split(" ")[0]]}</td><td>+${t.split("+")[1]}</td></tr>`).join("")}
+    </table>
+    ${rangUp ? `<p class="centre" style="color:#ffd54f;margin-top:14px">◈ Promotion de rang : ${etat.rang}</p>` : ""}
+    <p class="centre muted" style="margin-top:14px">
+      ${bonus ? "Ta série reste intacte. Le sport hors du jeu compte, mais une seule fois par jour."
+              : restantes > 0 ? `Il te reste ${restantes} séance(s) extérieure(s) déclarable(s) aujourd'hui.`
+                              : "Tu as atteint le maximum du jour."}
+    </p>
+    <div class="actions"><button class="btn vert" id="b-fermer">Fermer</button></div>
+  `);
+  document.getElementById("b-fermer").onclick = fermerModale;
+  notify(bonus ? "ACTIVITÉ ENREGISTRÉE" : "SÉANCE VALIDÉE");
+}
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
+/* ---------- Navigation entre les deux écrans ---------- */
+function allerEcran2(){
+  document.getElementById("ecran-accueil").classList.add("cache");
+  document.getElementById("app").classList.remove("cache");
+  window.scrollTo(0,0);
+  if(!etat.cree) ouvrirAccueil();
+}
+function allerEcran1(){
+  document.getElementById("app").classList.add("cache");
+  document.getElementById("ecran-accueil").classList.remove("cache");
+  window.scrollTo(0,0);
+}
+
+function init(){
+  const sauve = charger();
+  if(sauve){
+    etat = sauve;
+    const aujourdhui = jourISO();
+    if(etat.dernierJour){
+      const hier = jourISO(new Date(Date.now() - 86400000));
+      if(etat.dernierJour !== aujourdhui && etat.dernierJour !== hier && etat.serie > 0){
+        log(`◈ ${etat.serie} jour(s) de série perdue(s) — une journée sans séance a été détectée. La série repart de zéro.`, "alerte");
+        etat.serie = 0;
+        sauver();
+      }
+    }
+    // Journées manquées et récupération depuis la dernière visite
+    const bilan = appliquerAbsence();
+    if(bilan.manques > 0){
+      log(`◈ ${bilan.manques} journée(s) sans séance — la vitalité en a pris un coup : −${bilan.perte} points.`, "alerte");
+      notify("VITALITÉ EN BAISSE");
+    }
+    if(bilan.regain > 0) log(`◈ Le temps a passé — la vitalité remonte de ${bilan.regain} points. Total : ${Math.round(getPV())} / ${pvMax()}.`, "gain");
+    rendre();
+  } else {
+    etat = nouvelEtat();
+    rendre();
+  }
+
+  // --- Écran 1 : accueil ---
+  document.getElementById("b-entrer").onclick = () => {
+    allerEcran2();
+  };
+  document.getElementById("b-grimoire").onclick = expliquer;
+
+  // --- Écran 2 : jeu ---
+  document.getElementById("b-accueil").onclick = allerEcran1;
+
+  document.getElementById("b-seance").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    // Vitalité insuffisante : on prévient au lieu de laisser foncer
+    if(getPV() < REGLAGES.vitaliteMinSeance){
+      ouvrirModale(`
+        <h2>Vitalité insuffisante</h2>
+        <p class="centre" style="color:#ffb3b3;margin:16px 0">
+          Il te reste ${Math.round(getPV())} points de vitalité sur ${pvMax()}.<br>
+          <span class="muted">Le Système ne lance pas de séance en dessous de ${REGLAGES.vitaliteMinSeance}.</span>
+        </p>
+        <p class="centre muted">
+          Ce n'est pas une sanction : l'entraînement ne sert à rien quand le corps est vidé.
+          Reviens demain, la vitalité remonte avec le repos.
+        </p>
+        <div class="actions">
+          <button class="btn discret" id="b-fermer">Compris</button>
+          <button class="btn rouge" id="b-forcer">Forcer quand même (gains réduits)</button>
+        </div>
+      `);
+      document.getElementById("b-fermer").onclick = fermerModale;
+      document.getElementById("b-forcer").onclick = () => { fermerModale(); seanceDuJour(true); };
+      return;
+    }
+    seanceDuJour();
+  };
+  document.getElementById("b-exterieur").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranExterieur();
+  };
+  document.getElementById("b-repos").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranRepos();
+  };
+  document.getElementById("b-cible").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranCible();
+  };
+  document.getElementById("b-quete").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranQuetes();
+  };
+  document.getElementById("b-exos").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranExercices();
+  };
+  document.getElementById("b-sauvegarde").onclick = () => {
+    if(!etat.cree){ ouvrirAccueil(); return; }
+    ecranSauvegarde();
+  };
+  document.getElementById("b-refaire").onclick = () => {
+    if(confirm("Refaire le test d'évaluation ? Ton rang et tes stats seront recalculés, ta progression de niveau est conservée.")){
+      demarrerQuiz();
+    }
+  };
+  document.getElementById("b-reset").onclick = () => {
+    if(confirm("Tout réinitialiser ? Ta progression sera effacée.")){
+      try{ localStorage.removeItem(CLE); }catch(e){}
+      etat = nouvelEtat(); rendre(); allerEcran1();
+    }
+  };
+}
+
+/* ---------- Fenêtre « Comment ça marche » (depuis l'accueil) ---------- */
+function expliquer(){
+  ouvrirModale(`
+    <h2>Comment ça marche</h2>
+    <div class="grille-comp">
+      <div class="comp">
+        <b>1. L'évaluation</b>
+        <small>Huit questions sur ce que tu sais faire aujourd'hui : pompes, squats, gainage, course,
+        régularité, sommeil. Le Système en déduit ton rang de départ, de E à S. Tu peux l'accepter
+        ou choisir un rang plus prudent.</small>
+      </div>
+      <div class="comp">
+        <b>2. Les séances</b>
+        <small>Chaque jour, deux propositions : une séance normale calibrée sur ton rang, et une
+        séance très difficile (mode Monarque) nettement plus intense. Tu choisis selon ta forme du moment.</small>
+      </div>
+      <div class="comp">
+        <b>3. La progression</b>
+        <small>Chaque exercice validé rapporte de l'XP et fait monter la statistique qu'il travaille.
+        Les niveaux et les rangs montent, la série de jours consécutifs fait grimper les bonus.
+        Une journée sautée remet la série à zéro.</small>
+      </div>
+      <div class="comp">
+        <b>4. Les précautions</b>
+        <small>Si tu signales une douleur, le Système réduit l'intensité et retire les exercices les plus
+        violents. Rien ici ne remplace un avis médical : en cas de douleur, arrête et consulte.</small>
+      </div>
+    </div>
+    <p class="muted centre" style="margin-top:14px">Ta progression reste dans ce navigateur. Aucun compte, aucune donnée envoyée.</p>
+    <div class="actions">
+      <button class="btn vert" id="b-quiz-accueil">Lancer l'évaluation maintenant</button>
+      <button class="btn discret" id="b-fermer">Fermer</button>
+    </div>
+  `);
+  document.getElementById("b-quiz-accueil").onclick = () => { allerEcran2(); demarrerQuiz(); };
+  document.getElementById("b-fermer").onclick = fermerModale;
+}
+
+/* ---------- Fenêtre d'évaluation (écran 2) ---------- */
+function ouvrirAccueil(){
+  ouvrirModale(`
+    <h2>Évaluation requise</h2>
+    <p class="centre" style="color:#a8dcf5;margin:14px 0">
+      Tu t'éveilles.<br>
+      <span class="muted">Le Système ne peut pas calibrer ton entraînement sans te connaître.</span>
+    </p>
+    <p class="muted centre" style="margin-bottom:6px">
+      Une évaluation de ${QUESTIONS.length} questions, deux minutes, pour déterminer ton rang de départ.
+      Réponds honnêtement : le Système s'adapte à toi, pas l'inverse.
+    </p>
+    <div class="actions">
+      <button class="btn vert" id="b-quiz">Lancer l'évaluation</button>
+      <button class="btn discret" id="b-sauter">Démarrer directement au rang E</button>
+    </div>
+  `);
+  document.getElementById("b-quiz").onclick = demarrerQuiz;
+  document.getElementById("b-sauter").onclick = () => {
+    etat.cree = true; etat.rang = "E"; etat.duree = 20;
+    log("◈ SYSTÈME ACTIVÉ — Démarrage manuel au rang E.", "sys-msg");
+    log("Tu peux relancer l'évaluation à tout moment pour affiner ton profil.", "quete");
+    sauver(); rendre(); fermerModale();
+  };
+}
+
+init();
+</script>
+</body>
+</html>
