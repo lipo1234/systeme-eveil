@@ -424,6 +424,9 @@
     padding:4px 0;border-bottom:1px solid rgba(255,255,255,.055)}
   .info-ligne span{color:#8fb6cf}
   .info-ligne b{color:#fff;font-weight:600}
+  .info-vide{color:#4d6b80 !important;letter-spacing:.2em}
+  .carte-invalide .radar{opacity:.9}
+  .carte-invalide{border-color:rgba(255,82,82,.35)}
 
   /* ============ CALENDRIER ============ */
   .cal-bloc{display:flex;gap:8px;width:100%;border:1px solid rgba(79,195,247,.14);
@@ -1066,7 +1069,7 @@ function programmePour(rang, duree, mode){
 /* ---------- État ---------- */
 function nouvelEtat(){
   return {
-    cree:false, rang:"E", niveau:1, xp:0, serie:0, monarqueFait:false,
+    cree:false, quizFait:false, rang:"E", niveau:1, xp:0, serie:0, monarqueFait:false,
     stats:{ force:10, agilite:10, endurance:10, intelligence:10, perception:10 },
     pv:null, seances:0, total:0, duree:20, jours:3,
     dernierJour:null, journal:[], drapeau:null, progression:{},
@@ -1534,6 +1537,58 @@ function detailJour(j){
 
 /* ---------- Carte de chasseur ----------
    L'écran de statut, façon Solo Leveling : rang, niveau, radar des stats. */
+/* Carte barrée : affichée quand le joueur a démarré sans passer l'évaluation.
+   Aucune valeur n'est montrée — les statistiques de départ sont arbitraires. */
+function carteNonEvalueeHTML(){
+  const cote = 300;
+  return `
+    <div class="carte-chasseur carte-invalide">
+      <div class="carte-tete">
+        <div>
+          <div class="carte-titre">Carte de chasseur</div>
+          <div class="carte-sous" style="color:#ffb3b3">Évaluation non effectuée</div>
+        </div>
+        <div class="carte-rang" style="color:#5b7f99;border-color:#5b7f99">?</div>
+      </div>
+
+      <div class="carte-corps">
+        <div class="radar-bloc">
+          <svg viewBox="0 0 ${cote} ${cote}" class="radar" role="img"
+            aria-label="Carte non renseignée">
+            <line x1="30" y1="30" x2="270" y2="270" stroke="#ff5252" stroke-width="3" opacity=".55"/>
+            <line x1="270" y1="30" x2="30" y2="270" stroke="#ff5252" stroke-width="3" opacity=".55"/>
+            <g opacity=".28">
+              <polygon points="150,50 245,120 209,232 91,232 55,120"
+                fill="none" stroke="#8fb6cf" stroke-width="2" stroke-dasharray="6 5"/>
+              <polygon points="150,74 224,128 196,215 104,215 76,128"
+                fill="none" stroke="#8fb6cf" stroke-width="1" stroke-dasharray="4 6"/>
+            </g>
+            <text x="150" y="158" text-anchor="middle" fill="#ff8a8a"
+              font-size="27" font-weight="700" letter-spacing="3">NON VALIDÉ</text>
+            <text x="150" y="182" text-anchor="middle" fill="#6d8ba0"
+              font-size="13">Le Système n'a pas de données</text>
+          </svg>
+        </div>
+
+        <div class="carte-infos">
+          ${["Niveau","Puissance totale","Série","Jours actifs","Séances","Répétitions","Vitalité"]
+            .map(lib => `<div class="info-ligne"><span>${lib}</span><b class="info-vide">—</b></div>`).join("")}
+        </div>
+      </div>
+
+      <div class="comp" style="border-color:#ffd54f;margin-top:14px">
+        <b style="color:#ffd54f">Carte non renseignée</b>
+        <small>Tu as démarré sans passer l'évaluation : le Système ne connaît ni tes capacités,
+        ni ton profil physique. Aucune statistique n'est affichée ici, parce qu'aucune n'a été mesurée.
+        <b style="color:#fff">Lance l'évaluation</b> pour obtenir une vraie carte.</small>
+      </div>
+
+      <div class="actions">
+        <button class="btn vert" id="b-evaluer">Lancer l'évaluation</button>
+      </div>
+    </div>`;
+}
+
 function carteChasseurHTML(){
   const ordre = ["force","agilite","endurance","intelligence","perception"];
   const valeurs = ordre.map(k => s()[k]);
@@ -1696,6 +1751,9 @@ function rendre(){
   document.getElementById("journal").innerHTML = etat.journal
     .map(e => `<div class="entree ${e.kind}">${e.txt}</div>`).join("");
 
+  // Bouton d'évaluation depuis la carte barrée
+
+
   // Calendrier : chaque case ouvre le détail de sa journée
   document.querySelectorAll("[data-jour]").forEach(c => {
     c.onclick = () => detailJour(c.dataset.jour);
@@ -1712,7 +1770,9 @@ function rendre(){
   const zcal = document.getElementById("zone-calendrier");
   if(zc && zcal){
     if(partieCommencee){
-      zc.innerHTML = carteChasseurHTML();
+      // Le test a-t-il été fait ? Sinon, carte barrée et sans valeurs
+      const evalue = !!etat.quizFait;
+      zc.innerHTML = evalue ? carteChasseurHTML() : carteNonEvalueeHTML();
       zcal.innerHTML = calendrierHTML();
       document.getElementById("bloc-carte").classList.remove("cache");
       document.getElementById("bloc-calendrier").classList.remove("cache");
@@ -1726,6 +1786,17 @@ function rendre(){
 function ouvrirModale(html){
   document.getElementById("modale-corps").innerHTML = html;
   document.getElementById("modale").classList.add("on");
+
+  // Bouton d'évaluation présent dans la carte barrée : on le branche ici,
+  // après l'injection, et hors du cycle de rendu qui l'effacerait.
+  const be = document.getElementById("b-evaluer");
+  if(be){
+    be.onclick = (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      demarrerQuiz();
+    };
+  }
 }
 function fermerModale(){
   document.getElementById("modale").classList.remove("on");
@@ -1855,6 +1926,7 @@ function appliquerEvaluation(rang){
   const st = statsDepuisQuiz(rang);
   etat = nouvelEtat();
   etat.cree = true;
+  etat.quizFait = true;
   etat.rang = rang;
   etat.duree = quiz.duree;
   etat.jours = quiz.jours;
@@ -3052,8 +3124,8 @@ function ouvrirAccueil(){
   `);
   document.getElementById("b-quiz").onclick = demarrerQuiz;
   document.getElementById("b-sauter").onclick = () => {
-    etat.cree = true; etat.rang = "E"; etat.duree = 20;
-    log("◈ SYSTÈME ACTIVÉ — Démarrage manuel au rang E.", "sys-msg");
+    etat.cree = true; etat.quizFait = false; etat.rang = "E"; etat.duree = 20;
+    log("◈ SYSTÈME ACTIVÉ — Démarrage manuel sans évaluation.", "sys-msg");
     log("Tu peux relancer l'évaluation à tout moment pour affiner ton profil.", "quete");
     sauver(); rendre(); fermerModale();
   };
